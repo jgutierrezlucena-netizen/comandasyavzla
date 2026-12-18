@@ -7,6 +7,8 @@ import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
   return {
+    base: '/comandasyavzla/',
+    
     plugins: [
       react(),
       tailwindcss(),
@@ -28,7 +30,7 @@ export default defineConfig(() => {
           'screenshot-narrow.png',
         ],
         manifest: {
-          id: '/',
+          id: '/comandasyavzla/',
           name: 'ComandaYa — Punto de Venta',
           short_name: 'ComandaYa',
           description:
@@ -40,24 +42,24 @@ export default defineConfig(() => {
           display: 'standalone',
           display_override: ['standalone', 'minimal-ui'],
           orientation: 'any',
-          start_url: '/',
-          scope: '/',
+          start_url: '/comandasyavzla/',
+          scope: '/comandasyavzla/',
           categories: ['business', 'food', 'productivity'],
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: '/comandasyavzla/pwa-192x192.png',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png',
+              src: '/comandasyavzla/pwa-512x512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png',
+              src: '/comandasyavzla/pwa-maskable-512x512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
@@ -65,14 +67,14 @@ export default defineConfig(() => {
           ],
           screenshots: [
             {
-              src: '/screenshot-wide.png',
+              src: '/comandasyavzla/screenshot-wide.png',
               sizes: '1280x720',
               type: 'image/png',
               form_factor: 'wide',
               label: 'ComandaYa Punto de Venta en Pantalla Grande',
             },
             {
-              src: '/screenshot-narrow.png',
+              src: '/comandasyavzla/screenshot-narrow.png',
               sizes: '720x1280',
               type: 'image/png',
               form_factor: 'narrow',
@@ -80,7 +82,7 @@ export default defineConfig(() => {
             },
           ],
           share_target: {
-            action: '/',
+            action: '/comandasyavzla/',
             method: 'GET',
             params: {
               title: 'title',
@@ -93,10 +95,10 @@ export default defineConfig(() => {
               name: 'Nuevo Pedido',
               short_name: 'Pedido',
               description: 'Tomar un nuevo pedido a domicilio o retiro en local',
-              url: '/?tab=pos',
+              url: '/comandasyavzla/?tab=pos', 
               icons: [
                 {
-                  src: '/pwa-192x192.png',
+                  src: '/comandasyavzla/pwa-192x192.png',
                   sizes: '192x192',
                   type: 'image/png',
                 },
