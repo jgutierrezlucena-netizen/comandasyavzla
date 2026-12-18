@@ -1,0 +1,6 @@
+{
+  "name": "ComandaYa",
+  "description": "Punto de venta para restaurante exclusivo de entregas a domicilio y delivery, con generación e impresión de comandas y control de repartidores.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,741 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Red de seguridad global (Denegar todo por defecto)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Primitivas globales
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn();
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwnerUid(uid) {
+      return isVerified() && request.auth.uid == uid;
+    }
+
+    function isRestaurantOwner(restaurantId) {
+      return isOwnerUid(restaurantId);
+    }
+
+    function isPrimaryAdmin() {
+      return isVerified() &&
+        request.auth.token.email != null &&
+        request.auth.token.email == 'jgutierrezlucena@gmail.com';
+    }
+
+    function isPlatformAdmin() {
+      return isPrimaryAdmin();
+    }
+
+    function isLifetimeAdminGrantOwner() {
+      return isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isValidLatamCurrency(code) {
+      return code is string &&
+        code.size() == 3 &&
+        code in [
+          'USD', 'ARS', 'BOB', 'BRL', 'CLP', 'COP', 'CRC', 'CUP', 'DOP',
+          'GTQ', 'HNL', 'MXN', 'NIO', 'PAB', 'PYG', 'PEN', 'UYU', 'VES'
+        ];
+    }
+
+    // 3. Blueprints de validación
+    function isValidRestaurant(data) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'phone', 'address', 'nextFolio', 'deliveryZones', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'ownerEmail', 'name', 'phone', 'address', 'nextFolio', 'deliveryZones', 'customCategories', 'currencyCode', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string && isValidId(data.ownerId) &&
+        (!('ownerEmail' in data.keys()) || (data.ownerEmail is string && data.ownerEmail.size() <= 120)) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.phone is string && data.phone.size() <= 30 &&
+        data.address is string && data.address.size() <= 160 &&
+        data.nextFolio is int && data.nextFolio >= 1 && data.nextFolio <= 9999999 &&
+        data.deliveryZones is list && data.deliveryZones.size() >= 1 && data.deliveryZones.size() <= 15 &&
+        data.deliveryZones[0] is map &&
+        (!('customCategories' in data.keys()) || (
+          data.customCategories is list &&
+          data.customCategories.size() >= 1 &&
+          data.customCategories.size() <= 30 &&
+          data.customCategories[0] is string
+        )) &&
+        (!('currencyCode' in data.keys()) || isValidLatamCurrency(data.currencyCode)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMenuItem(data) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'description', 'category', 'price', 'imageUrl', 'prepMinutes', 'available', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'name', 'description', 'category', 'price', 'imageUrl', 'prepMinutes', 'available', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.description is string && data.description.size() <= 220 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 50 &&
+        (data.price is int || data.price is float) && data.price >= 0 && data.price <= 5000000 &&
+        data.imageUrl is string && data.imageUrl.size() <= 80000 &&
+        data.imageUrl.matches('^($|/src/assets/|https?://|data:image/(png|jpeg|webp);base64,).*') &&
+        data.prepMinutes is int && data.prepMinutes >= 1 && data.prepMinutes <= 180 &&
+        data.available is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDriver(data) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'phone', 'vehicle', 'active', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'name', 'phone', 'vehicle', 'active', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.phone is string && data.phone.size() >= 1 && data.phone.size() <= 30 &&
+        data.vehicle is string && data.vehicle.size() <= 30 &&
+        data.vehicle in ['Moto', 'Bicicleta', 'Auto'] &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCustomer(data) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'phone', 'address', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'name', 'phone', 'address', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.phone is string && data.phone.size() <= 30 &&
+        data.address is string && data.address.size() <= 220 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'ownerId', 'folio', 'channel', 'status', 'customerName', 'customerPhone',
+          'deliveryAddress', 'deliveryReference', 'zoneName', 'deliveryFee', 'items',
+          'subtotal', 'total', 'paymentMethod', 'cashTendered', 'changeDue',
+          'driverId', 'driverName', 'kitchenNotes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'folio', 'channel', 'status', 'customerName', 'customerPhone',
+          'deliveryAddress', 'deliveryReference', 'zoneName', 'deliveryFee', 'items',
+          'subtotal', 'total', 'paymentMethod', 'cashTendered', 'changeDue',
+          'driverId', 'driverName', 'kitchenNotes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid &&
+        data.folio is int && data.folio >= 1 && data.folio <= 9999999 &&
+        data.channel is string && data.channel.size() <= 40 &&
+        data.channel in ['Retiro en Local', 'Delivery', 'Domicilio Propio'] &&
+        data.status is string && data.status.size() <= 30 &&
+        data.status in ['preparing', 'ready', 'out_for_delivery', 'delivered', 'cancelled'] &&
+        data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 80 &&
+        data.customerPhone is string && data.customerPhone.size() <= 30 &&
+        (data.channel == 'Retiro en Local' || data.customerPhone.size() >= 1) &&
+        data.deliveryAddress is string && data.deliveryAddress.size() <= 220 &&
+        (data.channel == 'Retiro en Local' || data.deliveryAddress.size() >= 1) &&
+        data.deliveryReference is string && data.deliveryReference.size() <= 180 &&
+        data.zoneName is string && data.zoneName.size() >= 1 && data.zoneName.size() <= 60 &&
+        (data.deliveryFee is int || data.deliveryFee is float) && data.deliveryFee >= 0 && data.deliveryFee <= 100000 &&
+        data.items is list && data.items.size() >= 1 && data.items.size() <= 40 &&
+        data.items[0] is map &&
+        (data.subtotal is int || data.subtotal is float) && data.subtotal >= 0 && data.subtotal <= 50000000 &&
+        (data.total is int || data.total is float) && data.total >= 0 && data.total <= 50000000 &&
+        data.paymentMethod is string && data.paymentMethod.size() <= 40 &&
+        data.paymentMethod in ['Efectivo', 'Tarjeta al recibir', 'Transferencia', 'Pagado en App'] &&
+        (data.cashTendered is int || data.cashTendered is float) && data.cashTendered >= 0 && data.cashTendered <= 50000000 &&
+        (data.changeDue is int || data.changeDue is float) && data.changeDue >= 0 && data.changeDue <= 50000000 &&
+        data.driverId is string && data.driverId.size() <= 128 &&
+        data.driverName is string && data.driverName.size() <= 80 &&
+        data.kitchenNotes is string && data.kitchenNotes.size() <= 240 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBranding(data) {
+      return data.keys().hasAll(['ownerId', 'logoUrl', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerId', 'logoUrl', 'updatedAt']) &&
+        data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid &&
+        data.logoUrl is string && data.logoUrl.size() <= 80000 &&
+        data.logoUrl.matches('^($|https?://|data:image/(png|jpeg|webp);base64,).*') &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPrinter(data) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'brand', 'model', 'role', 'paperWidth',
+          'connectionType', 'ipAddress', 'port', 'copies', 'fontSize',
+          'showLogo', 'autoCut', 'active', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'name', 'brand', 'model', 'role', 'paperWidth',
+          'connectionType', 'ipAddress', 'port', 'copies', 'fontSize',
+          'showLogo', 'autoCut', 'active', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.brand is string && data.brand.size() <= 40 &&
+        data.brand in ['Epson', 'Star Micronics', 'Bixolon', '3nStar', 'Xprinter', 'Bematech', 'Citizen', 'Genérica ESC/POS'] &&
+        data.model is string && data.model.size() <= 60 &&
+        data.role is string && data.role.size() <= 30 &&
+        data.role in ['Cocina', 'Reparto / Caja', 'Ambas'] &&
+        data.paperWidth is string && data.paperWidth.size() <= 10 &&
+        data.paperWidth in ['58mm', '80mm'] &&
+        data.connectionType is string && data.connectionType.size() <= 40 &&
+        data.connectionType in ['USB / Driver del sistema', 'Red LAN / IP', 'Bluetooth'] &&
+        data.ipAddress is string && data.ipAddress.size() <= 60 &&
+        data.port is int && data.port >= 1 && data.port <= 65535 &&
+        data.copies is int && data.copies >= 1 && data.copies <= 5 &&
+        data.fontSize is string && data.fontSize.size() <= 20 &&
+        data.fontSize in ['compact', 'normal', 'large'] &&
+        data.showLogo is bool &&
+        data.autoCut is bool &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCashSession(data) {
+      return data.keys().hasAll([
+          'ownerId', 'sessionNumber', 'status', 'cashierName', 'openingAmount',
+          'openingNotes', 'closingNotes', 'movements', 'extraCashIn', 'extraCashOut',
+          'expectedCash', 'countedCash', 'difference', 'totalSales', 'ordersCount',
+          'cancelledCount', 'cancelledTotal', 'deliveryFeesTotal', 'cashSales',
+          'cardSales', 'transferSales', 'appSales', 'channelBreakdown',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'sessionNumber', 'status', 'cashierName', 'openingAmount',
+          'openingNotes', 'closingNotes', 'movements', 'extraCashIn', 'extraCashOut',
+          'expectedCash', 'countedCash', 'difference', 'totalSales', 'ordersCount',
+          'cancelledCount', 'cancelledTotal', 'deliveryFeesTotal', 'cashSales',
+          'cardSales', 'transferSales', 'appSales', 'channelBreakdown',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid &&
+        data.sessionNumber is int && data.sessionNumber >= 1 && data.sessionNumber <= 999999 &&
+        data.status is string && data.status.size() <= 20 && data.status in ['open', 'closed'] &&
+        data.cashierName is string && data.cashierName.size() >= 1 && data.cashierName.size() <= 80 &&
+        (data.openingAmount is int || data.openingAmount is float) && data.openingAmount >= 0 && data.openingAmount <= 50000000 &&
+        data.openingNotes is string && data.openingNotes.size() <= 200 &&
+        data.closingNotes is string && data.closingNotes.size() <= 240 &&
+        data.movements is list && data.movements.size() <= 30 &&
+        (data.movements.size() == 0 || data.movements[0] is map) &&
+        (data.extraCashIn is int || data.extraCashIn is float) && data.extraCashIn >= 0 && data.extraCashIn <= 500000000 &&
+        (data.extraCashOut is int || data.extraCashOut is float) && data.extraCashOut >= 0 && data.extraCashOut <= 500000000 &&
+        (data.expectedCash is int || data.expectedCash is float) && data.expectedCash >= -500000000 && data.expectedCash <= 500000000 &&
+        (data.countedCash is int || data.countedCash is float) && data.countedCash >= 0 && data.countedCash <= 500000000 &&
+        (data.difference is int || data.difference is float) && data.difference >= -500000000 && data.difference <= 500000000 &&
+        (data.totalSales is int || data.totalSales is float) && data.totalSales >= 0 && data.totalSales <= 500000000 &&
+        data.ordersCount is int && data.ordersCount >= 0 && data.ordersCount <= 100000 &&
+        data.cancelledCount is int && data.cancelledCount >= 0 && data.cancelledCount <= 100000 &&
+        (data.cancelledTotal is int || data.cancelledTotal is float) && data.cancelledTotal >= 0 && data.cancelledTotal <= 500000000 &&
+        (data.deliveryFeesTotal is int || data.deliveryFeesTotal is float) && data.deliveryFeesTotal >= 0 && data.deliveryFeesTotal <= 500000000 &&
+        (data.cashSales is int || data.cashSales is float) && data.cashSales >= 0 && data.cashSales <= 500000000 &&
+        (data.cardSales is int || data.cardSales is float) && data.cardSales >= 0 && data.cardSales <= 500000000 &&
+        (data.transferSales is int || data.transferSales is float) && data.transferSales >= 0 && data.transferSales <= 500000000 &&
+        (data.appSales is int || data.appSales is float) && data.appSales >= 0 && data.appSales <= 500000000 &&
+        data.channelBreakdown is list && data.channelBreakdown.size() <= 10 &&
+        (data.channelBreakdown.size() == 0 || data.channelBreakdown[0] is map) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTwoFactor(data) {
+      return data.keys().hasAll([
+          'ownerId', 'enabled', 'method', 'totpSecret', 'secondarySalt',
+          'secondaryHash', 'backupCodeHashes', 'autoLockMinutes',
+          'failedAttempts', 'lockUntilMs', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'enabled', 'method', 'totpSecret', 'secondarySalt',
+          'secondaryHash', 'backupCodeHashes', 'autoLockMinutes',
+          'failedAttempts', 'lockUntilMs', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid &&
+        data.enabled is bool &&
+        data.method is string && data.method.size() <= 20 && data.method in ['totp', 'password', 'both'] &&
+        data.totpSecret is string && data.totpSecret.size() <= 128 &&
+        data.secondarySalt is string && data.secondarySalt.size() <= 64 &&
+        data.secondaryHash is string && data.secondaryHash.size() <= 128 &&
+        data.backupCodeHashes is list && data.backupCodeHashes.size() <= 8 &&
+        (data.backupCodeHashes.size() == 0 || data.backupCodeHashes[0] is string) &&
+        data.autoLockMinutes is int && data.autoLockMinutes >= 0 && data.autoLockMinutes <= 120 &&
+        data.failedAttempts is int && data.failedAttempts >= 0 && data.failedAttempts <= 20 &&
+        data.lockUntilMs is int && data.lockUntilMs >= 0 && data.lockUntilMs <= 9999999999999 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSecurityEvent(data) {
+      return data.keys().hasAll(['ownerId', 'type', 'detail', 'createdAt']) &&
+        data.keys().hasOnly(['ownerId', 'type', 'detail', 'createdAt']) &&
+        data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid &&
+        data.type is string && data.type.size() <= 40 &&
+        data.type in [
+          '2fa_enabled', '2fa_disabled', '2fa_verified',
+          '2fa_failed', '2fa_locked', 'password_changed', 'session_locked'
+        ] &&
+        data.detail is string && data.detail.size() >= 1 && data.detail.size() <= 200 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdminGrant(data) {
+      return data.keys().hasAll([
+          'targetUid', 'grantedByUid', 'restaurantName', 'active', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'targetUid', 'grantedByUid', 'restaurantName', 'active', 'createdAt', 'updatedAt'
+        ]) &&
+        data.targetUid is string && isValidId(data.targetUid) &&
+        data.grantedByUid is string && isValidId(data.grantedByUid) && data.grantedByUid == request.auth.uid &&
+        data.restaurantName is string && data.restaurantName.size() >= 1 && data.restaurantName.size() <= 80 &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // 3a. Administradores Vitalicios delegados por la cuenta principal
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwnerUid(adminId) || isPrimaryAdmin());
+      allow list: if isPrimaryAdmin();
+
+      allow create: if isValidId(adminId) &&
+        isPrimaryAdmin() &&
+        isValidAdminGrant(incoming()) &&
+        incoming().targetUid == adminId &&
+        incoming().active == true &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(adminId) &&
+        isPrimaryAdmin() &&
+        isValidAdminGrant(incoming()) &&
+        incoming().targetUid == existing().targetUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+
+      allow delete: if isValidId(adminId) && isPrimaryAdmin();
+    }
+
+    function isValidPlatformConfig(data) {
+      return data.keys().hasOnly([
+          'stripePaymentLink', 'membershipPrice', 'membershipCurrency',
+          'membershipPlanName', 'adminContactPhone', 'adminEmail', 'updatedAt'
+        ]) &&
+        (!('stripePaymentLink' in data.keys()) || (
+          data.stripePaymentLink is string && data.stripePaymentLink.size() <= 300
+        )) &&
+        (!('membershipPrice' in data.keys()) || (
+          (data.membershipPrice is int || data.membershipPrice is float) &&
+          data.membershipPrice >= 0 && data.membershipPrice <= 50000000
+        )) &&
+        (!('membershipCurrency' in data.keys()) || isValidLatamCurrency(data.membershipCurrency)) &&
+        (!('membershipPlanName' in data.keys()) || (
+          data.membershipPlanName is string &&
+          data.membershipPlanName.size() >= 1 &&
+          data.membershipPlanName.size() <= 80
+        )) &&
+        (!('adminContactPhone' in data.keys()) || (
+          data.adminContactPhone is string && data.adminContactPhone.size() <= 30
+        )) &&
+        (!('adminEmail' in data.keys()) || (
+          data.adminEmail is string && data.adminEmail.size() <= 120
+        )) &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    // 3b. Configuración Global de la Plataforma
+    match /platformConfig/{docId} {
+      allow get, list: if isVerified();
+      allow create, update: if isValidId(docId) && docId == 'global' && isPrimaryAdmin() && isValidPlatformConfig(incoming());
+      allow delete: if false;
+    }
+
+    // 4. Colección de Restaurantes
+    match /restaurants/{restaurantId} {
+      allow get: if isValidId(restaurantId) && (isOwnerUid(restaurantId) || isPlatformAdmin());
+      allow list: if isVerified() && (resource.data.ownerId == request.auth.uid || isPlatformAdmin());
+
+      allow create: if isValidId(restaurantId) &&
+        isOwnerUid(restaurantId) &&
+        isValidRestaurant(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().nextFolio == 1 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(restaurantId) &&
+        isValidRestaurant(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Acción Admin: Solo el administrador principal edita correo y teléfono de registro
+          (
+            isPrimaryAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['ownerEmail', 'phone', 'updatedAt'])
+          ) ||
+          (
+            isOwnerUid(restaurantId) && (
+              // Acción 1: Incremento atómico de folio al generar comanda
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly(['nextFolio', 'updatedAt']) &&
+                incoming().nextFolio == existing().nextFolio + 1
+              ) ||
+              // Acción 2: Actualizar datos, moneda y zonas del restaurante (teléfono protegido solo para admin)
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly(['name', 'address', 'deliveryZones', 'updatedAt']) ||
+                incoming().diff(existing()).affectedKeys().hasOnly(['name', 'address', 'deliveryZones', 'currencyCode', 'updatedAt']) ||
+                (
+                  (
+                    incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'address', 'deliveryZones', 'updatedAt']) ||
+                    incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'address', 'deliveryZones', 'currencyCode', 'updatedAt'])
+                  ) &&
+                  (isPrimaryAdmin() || incoming().phone == existing().phone)
+                )
+              ) ||
+              // Acción 3: Actualizar categorías personalizadas del menú
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly(['customCategories', 'updatedAt'])
+              ) ||
+              // Acción 4: Actualizar moneda de Latinoamérica del restaurante
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly(['currencyCode', 'updatedAt'])
+              ) ||
+              // Acción 5: Sincronización única de correo de registro faltante
+              (
+                (!('ownerEmail' in existing().keys()) || existing().ownerEmail == '') &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['ownerEmail', 'updatedAt']) &&
+                request.auth.token.email != null &&
+                incoming().ownerEmail == request.auth.token.email
+              )
+            )
+          )
+        );
+
+      allow delete: if isValidId(restaurantId) && (
+        (isOwnerUid(restaurantId) && existing().ownerId == request.auth.uid) ||
+        isPlatformAdmin()
+      );
+
+      // 4b. Logo e identidad de impresión
+      match /branding/{docId} {
+        allow get: if isValidId(restaurantId) && isValidId(docId) && (isOwnerUid(restaurantId) || isPlatformAdmin());
+        allow list: if false;
+
+        allow create: if isValidId(restaurantId) && isValidId(docId) &&
+          docId == 'logo' &&
+          isRestaurantOwner(restaurantId) &&
+          isValidBranding(incoming()) &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isValidId(restaurantId) && isValidId(docId) &&
+          docId == 'logo' &&
+          isRestaurantOwner(restaurantId) &&
+          isValidBranding(incoming()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['logoUrl', 'updatedAt']);
+
+        allow delete: if isValidId(restaurantId) && isValidId(docId) &&
+          docId == 'logo' &&
+          (isRestaurantOwner(restaurantId) || isPlatformAdmin());
+      }
+
+      // 5. Catálogo de Menú
+      match /menuItems/{itemId} {
+        allow get: if isValidId(restaurantId) && isValidId(itemId) && (isOwnerUid(restaurantId) || isPlatformAdmin());
+        allow list: if isVerified() && (restaurantId == request.auth.uid || isPlatformAdmin());
+
+        allow create: if isValidId(restaurantId) && isValidId(itemId) &&
+          isRestaurantOwner(restaurantId) &&
+          isValidMenuItem(incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isValidId(restaurantId) && isValidId(itemId) &&
+          isRestaurantOwner(restaurantId) &&
+          isValidMenuItem(incoming()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            // Acción 1: Cambiar disponibilidad rápida
+            incoming().diff(existing()).affectedKeys().hasOnly(['available', 'updatedAt']) ||
+            // Acción 2: Editar detalles del platillo
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'category', 'price', 'imageUrl', 'prepMinutes', 'available', 'updatedAt'])
+          );
+
+        allow delete: if isValidId(restaurantId) && isValidId(itemId) && (isRestaurantOwner(restaurantId) || isPlatformAdmin());
+      }
+
+      // 6. Repartidores
+      match /drivers/{driverId} {
+        allow get: if isValidId(restaurantId) && isValidId(driverId) && (isOwnerUid(restaurantId) || isPlatformAdmin());
+        allow list: if isVerified() && (restaurantId == request.auth.uid || isPlatformAdmin());
+
+        allow create: if isValidId(restaurantId) && isValidId(driverId) &&
+          isRestaurantOwner(restaurantId) &&
+          isValidDriver(incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isValidId(restaurantId) && isValidId(driverId) &&
+          isRestaurantOwner(restaurantId) &&
+          existing().ownerId == request.auth.uid &&
+          incoming().updatedAt == request.time && (
+            // Acción 1: Activar / Desactivar repartidor
+            incoming().diff(existing()).affectedKeys().hasOnly(['active', 'updatedAt']) ||
+            // Acción 2: Editar repartidor
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'vehicle', 'active', 'updatedAt'])
+          );
+
+        allow delete: if isValidId(restaurantId) && isValidId(driverId) && (isRestaurantOwner(restaurantId) || isPlatformAdmin());
+      }
+
+      // 6a. Clientes Guardados
+      match /customers/{customerId} {
+        allow get: if isValidId(restaurantId) && isValidId(customerId) && (isOwnerUid(restaurantId) || isPlatformAdmin());
+        allow list: if isVerified() && (restaurantId == request.auth.uid || isPlatformAdmin());
+
+        allow create: if isValidId(restaurantId) && isValidId(customerId) &&
+          isRestaurantOwner(restaurantId) &&
+          isValidCustomer(incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isValidId(restaurantId) && isValidId(customerId) &&
+          isRestaurantOwner(restaurantId) &&
+          existing().ownerId == request.auth.uid &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'address', 'updatedAt']);
+
+        allow delete: if isValidId(restaurantId) && isValidId(customerId) && (isRestaurantOwner(restaurantId) || isPlatformAdmin());
+      }
+
+      // 6b. Impresoras Térmicas
+      match /printers/{printerId} {
+        allow get: if isValidId(restaurantId) && isValidId(printerId) && (isOwnerUid(restaurantId) || isPlatformAdmin());
+        allow list: if isVerified() && (restaurantId == request.auth.uid || isPlatformAdmin());
+
+        allow create: if isValidId(restaurantId) && isValidId(printerId) &&
+          isRestaurantOwner(restaurantId) &&
+          isValidPrinter(incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isValidId(restaurantId) && isValidId(printerId) &&
+          isRestaurantOwner(restaurantId) &&
+          existing().ownerId == request.auth.uid &&
+          incoming().updatedAt == request.time && (
+            // Acción 1: Activar / Desactivar impresora
+            incoming().diff(existing()).affectedKeys().hasOnly(['active', 'updatedAt']) ||
+            // Acción 2: Editar configuración de impresora
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'brand', 'model', 'role', 'paperWidth',
+              'connectionType', 'ipAddress', 'port', 'copies', 'fontSize',
+              'showLogo', 'autoCut', 'active', 'updatedAt'
+            ])
+          );
+
+        allow delete: if isValidId(restaurantId) && isValidId(printerId) && (isRestaurantOwner(restaurantId) || isPlatformAdmin());
+      }
+
+      // 7. Comandas y Pedidos a Domicilio
+      match /orders/{orderId} {
+        allow get: if isValidId(restaurantId) && isValidId(orderId) && (isOwnerUid(restaurantId) || isPlatformAdmin());
+        allow list: if isVerified() && (restaurantId == request.auth.uid || isPlatformAdmin());
+
+        allow create: if isValidId(restaurantId) && isValidId(orderId) &&
+          isRestaurantOwner(restaurantId) &&
+          isValidOrder(incoming()) &&
+          incoming().status == 'preparing' &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          incoming().folio == get(/databases/$(database)/documents/restaurants/$(restaurantId)).data.nextFolio &&
+          getAfter(/databases/$(database)/documents/restaurants/$(restaurantId)).data.nextFolio ==
+            get(/databases/$(database)/documents/restaurants/$(restaurantId)).data.nextFolio + 1;
+
+        allow update: if isValidId(restaurantId) && isValidId(orderId) &&
+          isRestaurantOwner(restaurantId) &&
+          isValidOrder(incoming()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().folio == existing().folio &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          // Bloqueo de estado terminal: no se modifica una comanda ya entregada o cancelada
+          existing().status in ['preparing', 'ready', 'out_for_delivery'] && (
+            // Acción 1: Avanzar estado en cocina o entrega
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+              (
+                (existing().status == 'preparing' && incoming().status in ['ready', 'cancelled']) ||
+                (existing().status == 'ready' && incoming().status in ['out_for_delivery', 'delivered', 'cancelled']) ||
+                (existing().status == 'out_for_delivery' && incoming().status in ['delivered', 'cancelled'])
+              )
+            ) ||
+            // Acción 2: Asignar repartidor y opcionalmente despachar a ruta sin retroceder estado
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly(['driverId', 'driverName', 'status', 'updatedAt']) &&
+              (
+                (existing().status == 'preparing' && incoming().status in ['preparing', 'ready', 'out_for_delivery']) ||
+                (existing().status == 'ready' && incoming().status in ['ready', 'out_for_delivery']) ||
+                (existing().status == 'out_for_delivery' && incoming().status == 'out_for_delivery')
+              )
+            )
+          );
+
+        allow delete: if isValidId(restaurantId) && isValidId(orderId) && (isRestaurantOwner(restaurantId) || isPlatformAdmin());
+      }
+
+      // 8. Turnos y Arqueos de Caja
+      match /cashSessions/{sessionId} {
+        allow get: if isValidId(restaurantId) && isValidId(sessionId) && (isOwnerUid(restaurantId) || isPlatformAdmin());
+        allow list: if isVerified() && (restaurantId == request.auth.uid || isPlatformAdmin());
+
+        allow create: if isValidId(restaurantId) && isValidId(sessionId) &&
+          isRestaurantOwner(restaurantId) &&
+          isValidCashSession(incoming()) &&
+          incoming().status == 'open' &&
+          incoming().countedCash == 0 &&
+          incoming().totalSales == 0 &&
+          incoming().ordersCount == 0 &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isValidId(restaurantId) && isValidId(sessionId) &&
+          isRestaurantOwner(restaurantId) &&
+          isValidCashSession(incoming()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().sessionNumber == existing().sessionNumber &&
+          incoming().openingAmount == existing().openingAmount &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          existing().status == 'open' && (
+            // Acción 1: Registrar movimiento manual de efectivo (ingreso o retiro)
+            (
+              incoming().status == 'open' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['movements', 'extraCashIn', 'extraCashOut', 'updatedAt'])
+            ) ||
+            // Acción 2: Cerrar caja con conteo físico y resumen de ventas
+            (
+              incoming().status == 'closed' &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'status', 'countedCash', 'expectedCash', 'difference',
+                'totalSales', 'ordersCount', 'cancelledCount', 'cancelledTotal',
+                'deliveryFeesTotal', 'cashSales', 'cardSales', 'transferSales',
+                'appSales', 'channelBreakdown', 'closingNotes', 'updatedAt'
+              ])
+            )
+          );
+
+        allow delete: if isValidId(restaurantId) && isValidId(sessionId) && (isRestaurantOwner(restaurantId) || isPlatformAdmin());
+      }
+
+      // 9. Configuración de Verificación en Dos Pasos (2FA)
+      match /security/{docId} {
+        allow get: if isValidId(restaurantId) && isValidId(docId) &&
+          docId == 'twoFactor' && (isOwnerUid(restaurantId) || isPlatformAdmin());
+        allow list: if false;
+
+        allow create: if isValidId(restaurantId) && isValidId(docId) &&
+          docId == 'twoFactor' &&
+          isRestaurantOwner(restaurantId) &&
+          isValidTwoFactor(incoming()) &&
+          incoming().failedAttempts == 0 &&
+          incoming().lockUntilMs == 0 &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isValidId(restaurantId) && isValidId(docId) &&
+          docId == 'twoFactor' &&
+          isRestaurantOwner(restaurantId) &&
+          isValidTwoFactor(incoming()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            // Acción 1: Configurar o actualizar método de seguridad 2FA
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'enabled', 'method', 'totpSecret', 'secondarySalt', 'secondaryHash',
+              'backupCodeHashes', 'autoLockMinutes', 'failedAttempts', 'lockUntilMs', 'updatedAt'
+            ]) ||
+            // Acción 2: Incrementar intentos fallidos / bloqueo temporal
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly(['failedAttempts', 'lockUntilMs', 'updatedAt']) &&
+              incoming().failedAttempts == existing().failedAttempts + 1
+            ) ||
+            // Acción 3: Limpiar intentos fallidos / consumir código de respaldo al verificar
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly(['failedAttempts', 'lockUntilMs', 'backupCodeHashes', 'updatedAt']) &&
+              incoming().failedAttempts == 0 &&
+              incoming().lockUntilMs == 0
+            )
+          );
+
+        allow delete: if isValidId(restaurantId) && isValidId(docId) &&
+          docId == 'twoFactor' && isPlatformAdmin();
+      }
+
+      // 10. Bitácora Inmutable de Eventos de Seguridad
+      match /securityEvents/{eventId} {
+        allow get: if isValidId(restaurantId) && isValidId(eventId) && (isOwnerUid(restaurantId) || isPlatformAdmin());
+        allow list: if isVerified() && (restaurantId == request.auth.uid || isPlatformAdmin());
+
+        allow create: if isValidId(restaurantId) && isValidId(eventId) &&
+          isRestaurantOwner(restaurantId) &&
+          isValidSecurityEvent(incoming()) &&
+          incoming().createdAt == request.time;
+
+        allow update: if false;
+        allow delete: if isValidId(restaurantId) && isValidId(eventId) && isPlatformAdmin();
+      }
+
+      // 11. Suscripción y Licencia de Uso
+      match /subscription/{docId} {
+        allow get: if isValidId(restaurantId) && isValidId(docId) && (isOwnerUid(restaurantId) || isPlatformAdmin());
+        allow list: if isVerified() && (restaurantId == request.auth.uid || isPlatformAdmin());
+        allow create, update: if isValidId(restaurantId) && isValidId(docId) && docId == 'status' && (
+          isPrimaryAdmin() ||
+          (
+            isOwnerUid(restaurantId) &&
+            incoming().ownerId == request.auth.uid &&
+            incoming().status is string &&
+            (
+              incoming().status in ['trial', 'active', 'expired'] ||
+              (incoming().status == 'lifetime' && isLifetimeAdminGrantOwner())
+            )
+          )
+        );
+        allow delete: if isValidId(restaurantId) && isValidId(docId) && (isOwnerUid(restaurantId) || isPlatformAdmin());
+      }
+    }
+  }
+}

@@ -1,0 +1,694 @@
+{
+  "entities": {
+    "Restaurant": {
+      "title": "Restaurant",
+      "description": "Configuración del restaurante de entregas a domicilio y folio secuencial de comandas.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID del propietario autenticado."
+        },
+        "ownerEmail": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Correo electrónico de registro del propietario."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Nombre comercial del restaurante."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Teléfono de contacto para pedidos."
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Dirección base de la cocina."
+        },
+        "nextFolio": {
+          "type": "integer",
+          "description": "Siguiente número secuencial para las comandas."
+        },
+        "deliveryZones": {
+          "type": "array",
+          "description": "Zonas de reparto con tarifa y tiempo estimado."
+        },
+        "customCategories": {
+          "type": "array",
+          "description": "Categorías personalizadas del menú."
+        },
+        "currencyCode": {
+          "type": "string",
+          "maxLength": 3,
+          "pattern": "^[A-Z]{3}$",
+          "description": "Código ISO de moneda de Latinoamérica configurada para el negocio."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fecha de creación."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Última actualización."
+        }
+      },
+      "required": ["ownerId", "name", "phone", "address", "nextFolio", "deliveryZones", "createdAt", "updatedAt"]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Platillo o bebida disponible exclusivamente para venta a domicilio y delivery.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 220
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "price": {
+          "type": "number"
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 80000
+        },
+        "prepMinutes": {
+          "type": "integer"
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "name", "description", "category", "price", "imageUrl", "prepMinutes", "available", "createdAt", "updatedAt"]
+    },
+    "Driver": {
+      "title": "Driver",
+      "description": "Repartidor asignado a entregas a domicilio.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "vehicle": {
+          "type": "string",
+          "enum": ["Moto", "Bicicleta", "Auto"],
+          "maxLength": 30
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "name", "phone", "vehicle", "active", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Cliente guardado con nombre, teléfono y dirección de entrega.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 220
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "name", "phone", "address", "createdAt", "updatedAt"]
+    },
+    "DeliveryOrder": {
+      "title": "DeliveryOrder",
+      "description": "Pedido y comanda de entrega a domicilio o plataforma delivery.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "folio": {
+          "type": "integer"
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["Retiro en Local", "Delivery", "Domicilio Propio"],
+          "maxLength": 40
+        },
+        "status": {
+          "type": "string",
+          "enum": ["preparing", "ready", "out_for_delivery", "delivered", "cancelled"],
+          "maxLength": 30
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "customerPhone": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "deliveryAddress": {
+          "type": "string",
+          "maxLength": 220
+        },
+        "deliveryReference": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "zoneName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "deliveryFee": {
+          "type": "number"
+        },
+        "items": {
+          "type": "array"
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["Efectivo", "Tarjeta al recibir", "Transferencia", "Pagado en App"],
+          "maxLength": 40
+        },
+        "cashTendered": {
+          "type": "number"
+        },
+        "changeDue": {
+          "type": "number"
+        },
+        "driverId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "driverName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "kitchenNotes": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "folio",
+        "channel",
+        "status",
+        "customerName",
+        "customerPhone",
+        "deliveryAddress",
+        "deliveryReference",
+        "zoneName",
+        "deliveryFee",
+        "items",
+        "subtotal",
+        "total",
+        "paymentMethod",
+        "cashTendered",
+        "changeDue",
+        "driverId",
+        "driverName",
+        "kitchenNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RestaurantBranding": {
+      "title": "RestaurantBranding",
+      "description": "Logo del restaurante optimizado para impresión en comandas.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 80000
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "logoUrl", "updatedAt"]
+    },
+    "PrinterConfig": {
+      "title": "PrinterConfig",
+      "description": "Impresora térmica configurada para comandas de cocina y tickets de reparto.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "brand": {
+          "type": "string",
+          "enum": ["Epson", "Star Micronics", "Bixolon", "3nStar", "Xprinter", "Bematech", "Citizen", "Genérica ESC/POS"],
+          "maxLength": 40
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "role": {
+          "type": "string",
+          "enum": ["Cocina", "Reparto / Caja", "Ambas"],
+          "maxLength": 30
+        },
+        "paperWidth": {
+          "type": "string",
+          "enum": ["58mm", "80mm"],
+          "maxLength": 10
+        },
+        "connectionType": {
+          "type": "string",
+          "enum": ["USB / Driver del sistema", "Red LAN / IP", "Bluetooth"],
+          "maxLength": 40
+        },
+        "ipAddress": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "port": {
+          "type": "integer"
+        },
+        "copies": {
+          "type": "integer"
+        },
+        "fontSize": {
+          "type": "string",
+          "enum": ["compact", "normal", "large"],
+          "maxLength": 20
+        },
+        "showLogo": {
+          "type": "boolean"
+        },
+        "autoCut": {
+          "type": "boolean"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId", "name", "brand", "model", "role", "paperWidth",
+        "connectionType", "ipAddress", "port", "copies", "fontSize",
+        "showLogo", "autoCut", "active", "createdAt", "updatedAt"
+      ]
+    },
+    "CashSession": {
+      "title": "CashSession",
+      "description": "Turno de caja con apertura, movimientos de efectivo, arqueo y cierre con resumen de ventas.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sessionNumber": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "closed"],
+          "maxLength": 20
+        },
+        "cashierName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "openingAmount": {
+          "type": "number"
+        },
+        "openingNotes": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "closingNotes": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "movements": {
+          "type": "array"
+        },
+        "extraCashIn": {
+          "type": "number"
+        },
+        "extraCashOut": {
+          "type": "number"
+        },
+        "expectedCash": {
+          "type": "number"
+        },
+        "countedCash": {
+          "type": "number"
+        },
+        "difference": {
+          "type": "number"
+        },
+        "totalSales": {
+          "type": "number"
+        },
+        "ordersCount": {
+          "type": "integer"
+        },
+        "cancelledCount": {
+          "type": "integer"
+        },
+        "cancelledTotal": {
+          "type": "number"
+        },
+        "deliveryFeesTotal": {
+          "type": "number"
+        },
+        "cashSales": {
+          "type": "number"
+        },
+        "cardSales": {
+          "type": "number"
+        },
+        "transferSales": {
+          "type": "number"
+        },
+        "appSales": {
+          "type": "number"
+        },
+        "channelBreakdown": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId", "sessionNumber", "status", "cashierName", "openingAmount",
+        "openingNotes", "closingNotes", "movements", "extraCashIn", "extraCashOut",
+        "expectedCash", "countedCash", "difference", "totalSales", "ordersCount",
+        "cancelledCount", "cancelledTotal", "deliveryFeesTotal", "cashSales",
+        "cardSales", "transferSales", "appSales", "channelBreakdown",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "TwoFactorSecurity": {
+      "title": "TwoFactorSecurity",
+      "description": "Configuración de verificación en dos pasos (TOTP, contraseña secundaria y códigos de respaldo).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "method": {
+          "type": "string",
+          "enum": ["totp", "password", "both"],
+          "maxLength": 20
+        },
+        "totpSecret": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "secondarySalt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "secondaryHash": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "backupCodeHashes": {
+          "type": "array"
+        },
+        "autoLockMinutes": {
+          "type": "integer"
+        },
+        "failedAttempts": {
+          "type": "integer"
+        },
+        "lockUntilMs": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId", "enabled", "method", "totpSecret", "secondarySalt",
+        "secondaryHash", "backupCodeHashes", "autoLockMinutes",
+        "failedAttempts", "lockUntilMs", "createdAt", "updatedAt"
+      ]
+    },
+    "SecurityEvent": {
+      "title": "SecurityEvent",
+      "description": "Bitácora inmutable de eventos de seguridad y verificación en dos pasos.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["2fa_enabled", "2fa_disabled", "2fa_verified", "2fa_failed", "2fa_locked", "password_changed", "session_locked"],
+          "maxLength": 40
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "type", "detail", "createdAt"]
+    },
+    "AdminGrant": {
+      "title": "AdminGrant",
+      "description": "Registro de usuarios autorizados como Administrador Vitalicio por la cuenta principal.",
+      "type": "object",
+      "properties": {
+        "targetUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "grantedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "restaurantName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["targetUid", "grantedByUid", "restaurantName", "active", "createdAt", "updatedAt"]
+    },
+    "PlatformConfig": {
+      "title": "PlatformConfig",
+      "description": "Configuración global de membresía, moneda y pasarela de pago de la plataforma.",
+      "type": "object",
+      "properties": {
+        "stripePaymentLink": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "membershipPrice": {
+          "type": "number"
+        },
+        "membershipCurrency": {
+          "type": "string",
+          "maxLength": 3,
+          "pattern": "^[A-Z]{3}$"
+        },
+        "membershipPlanName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminGrant" },
+      "description": "Asignación de rol Administrador Vitalicio controlada exclusivamente por la cuenta principal."
+    },
+    "/platformConfig/{docId}": {
+      "schema": { "$ref": "#/entities/PlatformConfig" },
+      "description": "Configuración global de precio de membresía, moneda y enlace de cobro."
+    },
+    "/restaurants/{restaurantId}": {
+      "schema": { "$ref": "#/entities/Restaurant" },
+      "description": "Documento raíz del restaurante perteneciente a un usuario autenticado."
+    },
+    "/restaurants/{restaurantId}/branding/{docId}": {
+      "schema": { "$ref": "#/entities/RestaurantBranding" },
+      "description": "Logo e identidad visual del restaurante para comandas."
+    },
+    "/restaurants/{restaurantId}/menuItems/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Catálogo de platillos del restaurante."
+    },
+    "/restaurants/{restaurantId}/drivers/{driverId}": {
+      "schema": { "$ref": "#/entities/Driver" },
+      "description": "Lista de repartidores para envíos a domicilio."
+    },
+    "/restaurants/{restaurantId}/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Clientes guardados con teléfono y dirección para pedidos rápidos."
+    },
+    "/restaurants/{restaurantId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/DeliveryOrder" },
+      "description": "Comandas y pedidos de entrega a domicilio."
+    },
+    "/restaurants/{restaurantId}/printers/{printerId}": {
+      "schema": { "$ref": "#/entities/PrinterConfig" },
+      "description": "Impresoras térmicas configuradas por marca, ancho y área."
+    },
+    "/restaurants/{restaurantId}/cashSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/CashSession" },
+      "description": "Turnos de apertura, movimientos y cierre de caja (arqueo)."
+    },
+    "/restaurants/{restaurantId}/security/{docId}": {
+      "schema": { "$ref": "#/entities/TwoFactorSecurity" },
+      "description": "Configuración de verificación en dos pasos (twoFactor)."
+    },
+    "/restaurants/{restaurantId}/securityEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/SecurityEvent" },
+      "description": "Bitácora inmutable de accesos y eventos de seguridad."
+    }
+  }
+}

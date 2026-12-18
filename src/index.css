@@ -1,0 +1,279 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Estilos configurables de tono, grosor y claridad para comandas y arqueos */
+.ticket-styled,
+.ticket-styled * {
+  color: #000000;
+  border-color: #000000;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: none;
+  text-rendering: geometricPrecision;
+  paint-order: stroke fill;
+}
+
+.ticket-font-sans,
+.ticket-font-sans * {
+  font-family: Arial, Tahoma, Verdana, sans-serif;
+}
+
+.ticket-font-black,
+.ticket-font-black * {
+  font-family: "Arial Black", "Segoe UI Black", Impact, Arial, sans-serif;
+}
+
+.ticket-font-mono,
+.ticket-font-mono * {
+  font-family: Consolas, "Lucida Console", "Courier New", monospace;
+}
+
+.ticket-tone-normal,
+.ticket-tone-normal * {
+  font-weight: 700;
+  -webkit-text-stroke: 0px transparent;
+}
+
+.ticket-tone-oscuro,
+.ticket-tone-oscuro * {
+  font-weight: 800;
+  -webkit-text-stroke: 0.38px #000000;
+}
+
+.ticket-tone-ultra,
+.ticket-tone-ultra * {
+  font-weight: 900;
+  -webkit-text-stroke: 0.68px #000000;
+}
+
+.ticket-tone-maximo,
+.ticket-tone-maximo * {
+  font-weight: 900;
+  -webkit-text-stroke: 0.98px #000000;
+}
+
+.ticket-space-normal {
+  letter-spacing: 0.015em;
+}
+
+.ticket-space-amplio {
+  letter-spacing: 0.045em;
+}
+
+.ticket-size-13 { font-size: 13px; line-height: 1.32; }
+.ticket-size-14 { font-size: 14px; line-height: 1.34; }
+.ticket-size-15 { font-size: 15px; line-height: 1.35; }
+.ticket-size-16 { font-size: 16px; line-height: 1.35; }
+.ticket-size-17 { font-size: 17px; line-height: 1.36; }
+
+.ticket-size-13 .ticket-detail { font-size: 13px; }
+.ticket-size-14 .ticket-detail { font-size: 14px; }
+.ticket-size-15 .ticket-detail { font-size: 15px; }
+.ticket-size-16 .ticket-detail { font-size: 16px; }
+.ticket-size-17 .ticket-detail { font-size: 17px; }
+
+.ticket-size-13 .ticket-title { font-size: 15px; }
+.ticket-size-14 .ticket-title { font-size: 16px; }
+.ticket-size-15 .ticket-title { font-size: 17px; }
+.ticket-size-16 .ticket-title { font-size: 18px; }
+.ticket-size-17 .ticket-title { font-size: 19px; }
+
+.ticket-size-13 .ticket-item { font-size: 15px; }
+.ticket-size-14 .ticket-item { font-size: 16px; }
+.ticket-size-15 .ticket-item { font-size: 17px; }
+.ticket-size-16 .ticket-item { font-size: 18px; }
+.ticket-size-17 .ticket-item { font-size: 19px; }
+
+.ticket-size-13 .ticket-folio { font-size: 26px; line-height: 1.1; }
+.ticket-size-14 .ticket-folio { font-size: 28px; line-height: 1.1; }
+.ticket-size-15 .ticket-folio { font-size: 30px; line-height: 1.1; }
+.ticket-size-16 .ticket-folio { font-size: 32px; line-height: 1.1; }
+.ticket-size-17 .ticket-folio { font-size: 34px; line-height: 1.1; }
+
+.ticket-line-normal .ticket-divider {
+  border-bottom: 2px solid #000000;
+}
+.ticket-line-normal .ticket-top-divider {
+  border-top: 2px solid #000000;
+}
+.ticket-line-normal img {
+  filter: grayscale(100%) contrast(240%) brightness(92%);
+  image-rendering: crisp-edges;
+}
+
+.ticket-line-fuerte .ticket-divider {
+  border-bottom: 3px solid #000000;
+}
+.ticket-line-fuerte .ticket-top-divider {
+  border-top: 3px solid #000000;
+}
+.ticket-line-fuerte img {
+  filter: grayscale(100%) contrast(380%) brightness(84%);
+  image-rendering: crisp-edges;
+}
+
+/* Ajustes de ancho útil, márgenes, escala y densidad vertical del papel */
+.ticket-styled .print-copy {
+  box-sizing: border-box;
+  margin-left: 0;
+  margin-right: auto;
+}
+
+.ticket-w-auto .print-copy { width: 72mm; max-width: 100%; }
+.print-58mm.ticket-w-auto .print-copy { width: 48mm; max-width: 100%; }
+.ticket-w-46mm .print-copy { width: 46mm; max-width: 100%; }
+.ticket-w-48mm .print-copy { width: 48mm; max-width: 100%; }
+.ticket-w-52mm .print-copy { width: 52mm; max-width: 100%; }
+.ticket-w-64mm .print-copy { width: 64mm; max-width: 100%; }
+.ticket-w-68mm .print-copy { width: 68mm; max-width: 100%; }
+.ticket-w-70mm .print-copy { width: 70mm; max-width: 100%; }
+.ticket-w-72mm .print-copy { width: 72mm; max-width: 100%; }
+.ticket-w-76mm .print-copy { width: 76mm; max-width: 100%; }
+.ticket-w-80mm .print-copy { width: 80mm; max-width: 100%; }
+
+.ticket-ml-0 .print-copy { padding-left: 0mm !important; }
+.ticket-ml-1 .print-copy { padding-left: 1mm !important; }
+.ticket-ml-2 .print-copy { padding-left: 2mm !important; }
+.ticket-ml-3 .print-copy { padding-left: 3mm !important; }
+.ticket-ml-4 .print-copy { padding-left: 4mm !important; }
+.ticket-ml-5 .print-copy { padding-left: 5mm !important; }
+.ticket-ml-6 .print-copy { padding-left: 6mm !important; }
+
+.ticket-mr-0 .print-copy { padding-right: 0mm !important; }
+.ticket-mr-1 .print-copy { padding-right: 1mm !important; }
+.ticket-mr-2 .print-copy { padding-right: 2mm !important; }
+.ticket-mr-3 .print-copy { padding-right: 3mm !important; }
+.ticket-mr-4 .print-copy { padding-right: 4mm !important; }
+.ticket-mr-5 .print-copy { padding-right: 5mm !important; }
+.ticket-mr-6 .print-copy { padding-right: 6mm !important; }
+
+.ticket-scale-75 .print-copy { zoom: 0.75; }
+.ticket-scale-80 .print-copy { zoom: 0.8; }
+.ticket-scale-85 .print-copy { zoom: 0.85; }
+.ticket-scale-90 .print-copy { zoom: 0.9; }
+.ticket-scale-95 .print-copy { zoom: 0.95; }
+.ticket-scale-100 .print-copy { zoom: 1; }
+.ticket-scale-105 .print-copy { zoom: 1.05; }
+
+.ticket-density-compacta .print-copy {
+  padding-top: 1.5mm !important;
+  padding-bottom: 2.5mm !important;
+}
+.ticket-density-compacta .ticket-divider {
+  padding-bottom: 4px !important;
+  margin-bottom: 4px !important;
+}
+.ticket-density-compacta .ticket-detail {
+  line-height: 1.18 !important;
+}
+.ticket-density-normal .print-copy {
+  padding-top: 2.5mm !important;
+  padding-bottom: 3.5mm !important;
+}
+.ticket-density-amplia .print-copy {
+  padding-top: 3.5mm !important;
+  padding-bottom: 5mm !important;
+}
+.ticket-density-amplia .ticket-divider {
+  padding-bottom: 8px !important;
+  margin-bottom: 8px !important;
+}
+
+#print-sheet-root {
+  display: none;
+}
+
+@media print {
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    -webkit-font-smoothing: none !important;
+    font-smooth: never !important;
+  }
+
+  #root {
+    display: none !important;
+  }
+
+  #print-sheet-root,
+  #print-sheet-root * {
+    color: #000000 !important;
+    border-color: #000000 !important;
+    background: transparent !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+    font-variant-numeric: tabular-nums !important;
+    -webkit-font-smoothing: none !important;
+    text-rendering: geometricPrecision !important;
+    paint-order: stroke fill !important;
+  }
+
+  #print-sheet-root {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: static !important;
+    width: 80mm !important;
+    max-width: 80mm !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  #print-sheet-root.print-58mm {
+    width: 58mm !important;
+    max-width: 58mm !important;
+  }
+
+  #print-sheet-root img {
+    max-height: 48px !important;
+  }
+
+  #print-sheet-root .print-copy {
+    box-sizing: border-box;
+    background: #ffffff !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  #print-sheet-root .print-copy.print-cut-feed {
+    padding-bottom: 10mm !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  #print-sheet-root .print-copy:last-child {
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

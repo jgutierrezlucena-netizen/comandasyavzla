@@ -1,0 +1,157 @@
+{
+  "id": "/",
+  "name": "ComandaYa — Punto de Venta",
+  "short_name": "ComandaYa",
+  "description": "Punto de venta para restaurante con entregas a domicilio, retiro en local, comandas térmicas y control de caja.",
+  "lang": "es",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "theme_color": "#ea580c",
+  "background_color": "#ffffff",
+  "categories": ["business", "food", "productivity"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshot-wide.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "ComandaYa Punto de Venta en Pantalla Grande"
+    },
+    {
+      "src": "/screenshot-narrow.png",
+      "sizes": "720x1280",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "ComandaYa en Celular y Tablet"
+    }
+  ],
+  "share_target": {
+    "action": "/",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
+  "shortcuts": [
+    {
+      "name": "Nuevo Pedido",
+      "short_name": "Pedido",
+      "description": "Tomar un nuevo pedido a domicilio o retiro en local",
+      "url": "/?tab=pos",
+      "icons": [
+        {
+          "src": "/pwa-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Comandas y Cocina",
+      "short_name": "Comandas",
+      "description": "Ver pedidos en preparación, listos y en ruta",
+      "url": "/?tab=comandas",
+      "icons": [
+        {
+          "src": "/pwa-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Caja y Ventas",
+      "short_name": "Caja",
+      "description": "Consultar arqueo de caja y resumen de ventas del día",
+      "url": "/?tab=resumen",
+      "icons": [
+        {
+          "src": "/pwa-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Menú y Ajustes",
+      "short_name": "Menú",
+      "description": "Administrar platillos, categorías, repartidores e impresoras",
+      "url": "/?tab=menu",
+      "icons": [
+        {
+          "src": "/pwa-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "/?tab=menu",
+      "accept": {
+        "text/csv": [".csv"],
+        "application/json": [".json"],
+        "text/plain": [".txt"]
+      }
+    }
+  ],
+  "launch_handler": {
+    "client_mode": ["focus-existing", "auto"]
+  },
+  "protocol_handlers": [
+    {
+      "protocol": "web+comandaya",
+      "url": "/?protocol=%s"
+    },
+    {
+      "protocol": "mailto",
+      "url": "/?protocol=%s"
+    }
+  ],
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "play",
+      "url": "https://play.google.com/store/apps/details?id=com.comandaya.pos.twa",
+      "id": "com.comandaya.pos.twa"
+    }
+  ],
+  "iarc_rating_id": "e584b761-3a45-4c28-9f12-000000000000",
+  "scope_extensions": [
+    {
+      "type": "origin",
+      "origin": "https://ais-pre-ggdtf73mljupcir4vrru5a-586484832718.us-east1.run.app"
+    },
+    {
+      "type": "origin",
+      "origin": "https://buy.stripe.com"
+    }
+  ]
+}
