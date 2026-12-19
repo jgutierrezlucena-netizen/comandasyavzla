@@ -5,12 +5,17 @@ import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import './index.css';
 
-const updateSW = registerSW({
-  immediate: true,
-  onNeedRefresh() {
-    updateSW(true);
-  },
-});
+const isFileProtocol =
+  typeof window !== 'undefined' && window.location.protocol === 'file:';
+
+if (!isFileProtocol) {
+  const updateSW = registerSW({
+    immediate: true,
+    onNeedRefresh() {
+      updateSW(true);
+    },
+  });
+}
 
 if (
   import.meta.env.DEV &&
