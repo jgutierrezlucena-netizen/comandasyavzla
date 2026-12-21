@@ -25,13 +25,10 @@ jobs:
         run: npm run build
 
       - name: Package Electron EXE
-        run: npx electron-builder --win --x64
+        run: npx electron-builder --win --x64 --publish never
 
       - name: Upload EXE Artifact
         uses: actions/upload-artifact@v4
         with:
           name: ComandaYaPOS-Windows-EXE
-          path: |
-            dist/*.exe
-            release/*.exe
-            dist-electron/*.exe
+          path: release/*.exe
