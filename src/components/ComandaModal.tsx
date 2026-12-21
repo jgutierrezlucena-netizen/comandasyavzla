@@ -43,6 +43,13 @@ import {
   subscribePrintToneSettings,
 } from '../utils/printToneSettings';
 import { PrintToneConfigurator } from './PrintToneConfigurator';
+import {
+  QzTraySettings,
+  buildOrderQzTicketText,
+  loadQzTraySettings,
+  printRawTicketWithQzTray,
+  subscribeQzTraySettings,
+} from '../utils/qzTrayPrinter';
 
 interface ComandaModalProps {
   uid?: string;
@@ -149,6 +156,7 @@ export function ComandaModal({
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [logoError, setLogoError] = useState('');
   const [printingDirect, setPrintingDirect] = useState(false);
+  const [printingQz, setPrintingQz] = useState(false);
   const [printStatus, setPrintStatus] = useState<{
     type: 'ok' | 'err';
     message: string;
@@ -158,6 +166,7 @@ export function ComandaModal({
   const [hardwareReady, setHardwareReady] = useState(() => !(isWebSerialSupported() || isWebUsbSupported()));
   const [tone, setTone] = useState<PrintToneSettings>(() => loadPrintToneSettings());
   const [autoPrintEnabled, setAutoPrintEnabled] = useState<boolean>(() => loadAutoPrintOnOrder());
+  const [qzSettings, setQzSettings] = useState<QzTraySettings>(() => loadQzTraySettings());
   const [showToneEditor, setShowToneEditor] = useState(false);
   const [showDirectGuide, setShowDirectGuide] = useState(false);
   const [copiedKioskFlag, setCopiedKioskFlag] = useState(false);
@@ -196,9 +205,11 @@ export function ComandaModal({
   useEffect(() => {
     const unsubTone = subscribePrintToneSettings(setTone);
     const unsubAuto = subscribeAutoPrintOnOrder(setAutoPrintEnabled);
+    const unsubQz = subscribeQzTraySettings(setQzSettings);
     return () => {
       unsubTone();
       unsubAuto();
+      unsubQz();
     };
   }, []);
 
@@ -251,8 +262,10 @@ export function ComandaModal({
   const statusMeta = ORDER_STATUS_META[order.status];
   const localInitials = getRestaurantInitials(restaurant.name);
 
-  const handlePrint = () => {
-    setPrintStatus(null);
+  const triggerWindowPrint = (preserveErrorStatus = false) => {
+    if (!preserveErrorStatus) {
+      setPrintStatus(null);
+    }
     const cleanup = injectThermalPageSize(paperWidth);
     let printTriggered = false;
     let cleanedUp = false;
@@ -283,17 +296,58 @@ export function ComandaModal({
 
     window.setTimeout(() => {
       if (!printTriggered) {
-        setPrintStatus({
-          type: 'err',
-          message: inIframe
-            ? 'Esta vista previa incrustada bloqueó la impresión directa. Abre la app desde tu acceso directo de escritorio o con Ctrl + P.'
-            : 'El navegador bloqueó la impresión automática. Presiona el botón "Imprimir y cortar" o Ctrl + P.',
-        });
+        if (!preserveErrorStatus) {
+          setPrintStatus({
+            type: 'err',
+            message: inIframe
+              ? 'Esta vista previa incrustada bloqueó la impresión directa. Abre la app desde tu acceso directo de escritorio o con Ctrl + P.'
+              : 'El navegador bloqueó la impresión automática. Presiona el botón "Imprimir y cortar" o Ctrl + P.',
+          });
+        }
         runCleanup();
       }
     }, 250);
 
     window.setTimeout(runCleanup, 60000);
+  };
+
+  const handlePrint = async () => {
+    if (!qzSettings.enabled) {
+      triggerWindowPrint(false);
+      return;
+    }
+
+    setPrintStatus(null);
+    setPrintingQz(true);
+    try {
+      const rawPayload = buildOrderQzTicketText({
+        order,
+        restaurant,
+        mode: ticketTab,
+        autoCut,
+      });
+      const { printerUsed } = await printRawTicketWithQzTray({
+        printerName: qzSettings.printerName,
+        rawPayload,
+        copies,
+        jobName: `Comanda ${folioStr}`,
+      });
+      setPrintStatus({
+        type: 'ok',
+        message: `Comanda impresa directo en "${printerUsed}" con QZ Tray (${copies} ${
+          copies === 1 ? 'copia' : 'copias'
+        }).`,
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'No se pudo conectar con QZ Tray.';
+      setPrintStatus({
+        type: 'err',
+        message: `${msg} Se usó el cuadro de impresión estándar como respaldo.`,
+      });
+      triggerWindowPrint(true);
+    } finally {
+      setPrintingQz(false);
+    }
   };
 
   const handleDirectEscPosPrint = async (
@@ -751,7 +805,11 @@ export function ComandaModal({
                   ? `${selectedPrinter.brand}${selectedPrinter.model ? ` ${selectedPrinter.model}` : ''} · ${paperWidth} · ${copies} ${copies === 1 ? 'copia' : 'copias'} · ${autoCut ? 'Corte activado' : 'Sin corte'}`
                   : `Estándar ${paperWidth} nítido · ${autoCut ? 'Corte al finalizar' : 'Sin corte'}`}
               </span>
-              {selectedPrinter?.connectionType === 'Red LAN / IP' ? (
+              {qzSettings.enabled ? (
+                <span className="font-semibold text-emerald-700">
+                  QZ Tray activo: {qzSettings.printerName || 'Predeterminada'} (48 col)
+                </span>
+              ) : selectedPrinter?.connectionType === 'Red LAN / IP' ? (
                 <span className="font-medium text-slate-700">
                   Red LAN ({selectedPrinter.ipAddress}): imprime con driver Windows/Mac
                 </span>
@@ -877,10 +935,13 @@ export function ComandaModal({
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700 rounded-lg transition-colors whitespace-nowrap"
+                  disabled={printingQz}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700 disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap"
                 >
                   <Printer className="w-4 h-4" />
-                  {copies > 1
+                  {printingQz
+                    ? 'Enviando a QZ Tray...'
+                    : copies > 1
                     ? `Imprimir (${copies} copias)`
                     : autoCut
                     ? 'Imprimir y cortar'

@@ -152,6 +152,15 @@ import {
 } from '../utils/printToneSettings';
 import { PrintToneConfigurator } from './PrintToneConfigurator';
 import { CURRENT_APP_VERSION } from '../services/updateChecker';
+import {
+  QZ_DEFAULT_PRINTER_NAME,
+  QzTraySettings,
+  buildTestQzTicketText,
+  loadQzTraySettings,
+  printRawTicketWithQzTray,
+  saveQzTraySettings,
+  subscribeQzTraySettings,
+} from '../utils/qzTrayPrinter';
 
 export type ManageTab = 'menu' | 'customers' | 'drivers' | 'zones' | 'printers' | 'account';
 
@@ -461,6 +470,14 @@ export function MenuDriversView({
   const [autoPrintOnOrder, setAutoPrintOnOrder] = useState<boolean>(() =>
     loadAutoPrintOnOrder()
   );
+  const [qzSettings, setQzSettings] = useState<QzTraySettings>(() =>
+    loadQzTraySettings()
+  );
+  const [testingQzTray, setTestingQzTray] = useState(false);
+  const [qzStatusMsg, setQzStatusMsg] = useState<{
+    type: 'ok' | 'err';
+    message: string;
+  } | null>(null);
 
   // Restablecer aplicación de cero
   const [showResetConfirm, setShowResetConfirm] = useState(false);
@@ -752,9 +769,11 @@ export function MenuDriversView({
   useEffect(() => {
     const unsubTone = subscribePrintToneSettings(setPrintTone);
     const unsubAuto = subscribeAutoPrintOnOrder(setAutoPrintOnOrder);
+    const unsubQz = subscribeQzTraySettings(setQzSettings);
     return () => {
       unsubTone();
       unsubAuto();
+      unsubQz();
     };
   }, []);
 
@@ -1271,6 +1290,35 @@ export function MenuDriversView({
       setErrorMsg(msg);
     } finally {
       setTestingDirectCut(null);
+    }
+  };
+
+  const handleTestQzTrayPrint = async () => {
+    setQzStatusMsg(null);
+    setErrorMsg('');
+    setFeedback('');
+    setTestingQzTray(true);
+    try {
+      const targetName = qzSettings.printerName.trim() || QZ_DEFAULT_PRINTER_NAME;
+      const rawPayload = buildTestQzTicketText(restaurant.name, targetName);
+      const { printerUsed } = await printRawTicketWithQzTray({
+        printerName: targetName,
+        rawPayload,
+        copies: 1,
+        jobName: 'Prueba ComandaYa POS',
+      });
+      setQzStatusMsg({
+        type: 'ok',
+        message: `Impresión directa enviada a "${printerUsed}" (ISO-8859-1, 48 columnas con corte ESC/POS).`,
+      });
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'No se pudo conectar con QZ Tray.';
+      setQzStatusMsg({ type: 'err', message: msg });
+    } finally {
+      setTestingQzTray(false);
     }
   };
 
@@ -2718,6 +2766,104 @@ export function MenuDriversView({
           </form>
 
           <div className="lg:col-span-7 space-y-4">
+            <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3.5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                    <Printer className="w-4 h-4 text-orange-600" />
+                    Impresión directa silenciosa con QZ Tray (sin cuadro de Windows)
+                  </h2>
+                  <p className="text-xs text-slate-600 mt-0.5">
+                    Envía las comandas y arqueos en texto plano ESC/POS (48 columnas, ISO-8859-1) con inicio y corte automático directamente a tu impresora térmica.
+                  </p>
+                </div>
+
+                <label className="inline-flex items-center gap-2.5 cursor-pointer select-none shrink-0">
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={qzSettings.enabled}
+                    aria-label="Imprimir directo con QZ Tray"
+                    onClick={() => {
+                      const next = { ...qzSettings, enabled: !qzSettings.enabled };
+                      setQzSettings(next);
+                      saveQzTraySettings(next);
+                    }}
+                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                      qzSettings.enabled ? 'bg-orange-600' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                        qzSettings.enabled ? 'translate-x-6' : 'translate-x-1'
+                      }`}
+                    />
+                  </button>
+                  <span className="text-xs font-semibold text-slate-900">
+                    Imprimir directo con QZ Tray
+                  </span>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                <div className="sm:col-span-7">
+                  <label
+                    htmlFor="qz-printer-name"
+                    className="block text-xs font-medium text-slate-700 mb-1"
+                  >
+                    Nombre de impresora (80 mm)
+                  </label>
+                  <input
+                    id="qz-printer-name"
+                    type="text"
+                    value={qzSettings.printerName}
+                    onChange={(e) => {
+                      const next = { ...qzSettings, printerName: e.target.value };
+                      setQzSettings(next);
+                      saveQzTraySettings(next);
+                    }}
+                    onBlur={() => {
+                      if (!qzSettings.printerName.trim()) {
+                        const next = { ...qzSettings, printerName: QZ_DEFAULT_PRINTER_NAME };
+                        setQzSettings(next);
+                        saveQzTraySettings(next);
+                      }
+                    }}
+                    placeholder={QZ_DEFAULT_PRINTER_NAME}
+                    maxLength={80}
+                    className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-orange-500"
+                  />
+                </div>
+                <div className="sm:col-span-5">
+                  <button
+                    type="button"
+                    onClick={handleTestQzTrayPrint}
+                    disabled={testingQzTray}
+                    className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap"
+                  >
+                    <Scissors className="w-3.5 h-3.5 text-orange-400" />
+                    {testingQzTray ? 'Probando QZ Tray...' : 'Probar impresión QZ Tray'}
+                  </button>
+                </div>
+              </div>
+
+              {qzStatusMsg && (
+                <div
+                  className={`p-2.5 rounded-lg text-xs border ${
+                    qzStatusMsg.type === 'ok'
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                      : 'bg-red-50 border-red-200 text-red-700'
+                  }`}
+                >
+                  {qzStatusMsg.message}
+                </div>
+              )}
+
+              <p className="text-[11px] text-slate-500 leading-relaxed">
+                Si dejas el nombre vacío o no coincide, se usará la impresora predeterminada de Windows automáticamente. Si QZ Tray no responde, se usará el cuadro de impresión estándar como respaldo.
+              </p>
+            </div>
+
             <div className="bg-white border border-slate-200 rounded-xl p-5">
               <PrintToneConfigurator
                 value={printTone}

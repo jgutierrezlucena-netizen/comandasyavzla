@@ -29,6 +29,13 @@ import {
   subscribePrintToneSettings,
 } from '../utils/printToneSettings';
 import { PrintToneConfigurator } from './PrintToneConfigurator';
+import {
+  QzTraySettings,
+  buildArqueoQzTicketText,
+  loadQzTraySettings,
+  printRawTicketWithQzTray,
+  subscribeQzTraySettings,
+} from '../utils/qzTrayPrinter';
 
 interface ArqueoPrintModalProps {
   session: CashSession;
@@ -147,6 +154,7 @@ export function ArqueoPrintModal({
   const [copied, setCopied] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
   const [printingDirect, setPrintingDirect] = useState(false);
+  const [printingQz, setPrintingQz] = useState(false);
   const [printStatus, setPrintStatus] = useState<{
     type: 'ok' | 'err';
     message: string;
@@ -154,6 +162,7 @@ export function ArqueoPrintModal({
   const [pairedSerialCount, setPairedSerialCount] = useState(0);
   const [pairedUsbCount, setPairedUsbCount] = useState(0);
   const [tone, setTone] = useState<PrintToneSettings>(() => loadPrintToneSettings());
+  const [qzSettings, setQzSettings] = useState<QzTraySettings>(() => loadQzTraySettings());
   const [showToneEditor, setShowToneEditor] = useState(false);
   const [showDirectGuide, setShowDirectGuide] = useState(false);
 
@@ -179,7 +188,12 @@ export function ArqueoPrintModal({
   }, [directHardwareSupported]);
 
   useEffect(() => {
-    return subscribePrintToneSettings(setTone);
+    const unsubTone = subscribePrintToneSettings(setTone);
+    const unsubQz = subscribeQzTraySettings(setQzSettings);
+    return () => {
+      unsubTone();
+      unsubQz();
+    };
   }, []);
 
   const activePrinters = useMemo(() => printers.filter((p) => p.active), [printers]);
@@ -218,8 +232,10 @@ export function ArqueoPrintModal({
   const isClosed = session.status === 'closed';
   const turnoStr = `#${String(session.sessionNumber).padStart(3, '0')}`;
 
-  const handlePrint = () => {
-    setPrintStatus(null);
+  const triggerWindowPrint = (preserveErrorStatus = false) => {
+    if (!preserveErrorStatus) {
+      setPrintStatus(null);
+    }
     const cleanup = injectThermalPageSize(paperWidth);
     let printTriggered = false;
     let cleanedUp = false;
@@ -250,17 +266,56 @@ export function ArqueoPrintModal({
 
     window.setTimeout(() => {
       if (!printTriggered) {
-        setPrintStatus({
-          type: 'err',
-          message: inIframe
-            ? 'Esta vista previa incrustada bloqueó la impresión directa. Abre la app desde tu acceso directo de escritorio o con Ctrl + P.'
-            : 'El navegador no abrió el cuadro de impresión. Presiona "Imprimir y cortar" o Ctrl + P.',
-        });
+        if (!preserveErrorStatus) {
+          setPrintStatus({
+            type: 'err',
+            message: inIframe
+              ? 'Esta vista previa incrustada bloqueó la impresión directa. Abre la app desde tu acceso directo de escritorio o con Ctrl + P.'
+              : 'El navegador no abrió el cuadro de impresión. Presiona "Imprimir y cortar" o Ctrl + P.',
+          });
+        }
         runCleanup();
       }
     }, 250);
 
     window.setTimeout(runCleanup, 60000);
+  };
+
+  const handlePrint = async () => {
+    if (!qzSettings.enabled) {
+      triggerWindowPrint(false);
+      return;
+    }
+
+    setPrintStatus(null);
+    setPrintingQz(true);
+    try {
+      const rawPayload = buildArqueoQzTicketText({
+        session,
+        metrics,
+        restaurant,
+        autoCut,
+      });
+      const { printerUsed } = await printRawTicketWithQzTray({
+        printerName: qzSettings.printerName,
+        rawPayload,
+        copies: 1,
+        jobName: `Arqueo ${turnoStr}`,
+      });
+      setPrintStatus({
+        type: 'ok',
+        message: `Arqueo impreso directo en "${printerUsed}" con QZ Tray.`,
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'No se pudo conectar con QZ Tray.';
+      setPrintStatus({
+        type: 'err',
+        message: `${msg} Se usó el cuadro de impresión estándar como respaldo.`,
+      });
+      triggerWindowPrint(true);
+    } finally {
+      setPrintingQz(false);
+    }
   };
 
   const handleDirectEscPosPrint = async (
@@ -693,7 +748,11 @@ export function ArqueoPrintModal({
                   ? `${selectedPrinter.brand}${selectedPrinter.model ? ` ${selectedPrinter.model}` : ''} · ${paperWidth} · ${autoCut ? 'Corte activado' : 'Sin corte'}`
                   : 'Estándar 80 mm nítido'}
               </span>
-              {directHardwareSupported && pairedCount > 0 ? (
+              {qzSettings.enabled ? (
+                <span className="font-semibold text-emerald-700">
+                  QZ Tray activo: {qzSettings.printerName || 'Predeterminada'} (48 col)
+                </span>
+              ) : directHardwareSupported && pairedCount > 0 ? (
                 <span className="font-semibold text-emerald-700">
                   {pairedSerialCount > 0
                     ? 'Puerto COM/Serie listo (imprime directo sin ventana)'
@@ -778,10 +837,15 @@ export function ArqueoPrintModal({
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700 rounded-lg transition-colors whitespace-nowrap"
+                  disabled={printingQz}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700 disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap"
                 >
                   <Printer className="w-4 h-4" />
-                  {autoCut ? 'Imprimir y cortar' : 'Imprimir arqueo'}
+                  {printingQz
+                    ? 'Enviando a QZ Tray...'
+                    : autoCut
+                    ? 'Imprimir y cortar'
+                    : 'Imprimir arqueo'}
                 </button>
               )}
             </div>

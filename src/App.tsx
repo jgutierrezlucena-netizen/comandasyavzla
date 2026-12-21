@@ -58,6 +58,7 @@ import {
   loadAutoPrintOnOrder,
   setPrintToneUserScope,
 } from './utils/printToneSettings';
+import { setQzTrayUserScope } from './utils/qzTrayPrinter';
 import { getStorePromptFromUrl } from './utils/storeLink';
 import {
   showOrderSystemNotification,
@@ -402,6 +403,7 @@ export default function App() {
       if (nextUid !== prevUid) {
         prevUidRef.current = nextUid;
         setPrintToneUserScope(nextUid);
+        setQzTrayUserScope(nextUid);
         setRestaurant(null);
         setLogoUrl('');
         setRestaurantLoaded(false);
