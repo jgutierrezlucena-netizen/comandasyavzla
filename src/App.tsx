@@ -75,6 +75,8 @@ import {
   SubscriptionPaywallModal,
   SubscriptionTrialBanner,
 } from './components/SubscriptionPaywallModal';
+import { checkForAppUpdate, UpdateInfo } from './services/updateChecker';
+import { UpdateBanner } from './components/UpdateBanner';
 
 type AppTab = 'pos' | 'comandas' | 'menu' | 'resumen';
 
@@ -148,8 +150,41 @@ export default function App() {
     membershipPlanName: SUBSCRIPTION_PLAN.name,
     stripePaymentLink: '',
   });
+  const [availableUpdate, setAvailableUpdate] = useState<UpdateInfo | null>(null);
   const prevOrdersLenRef = React.useRef<number | null>(null);
   const prevUidRef = React.useRef<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void checkForAppUpdate().then((info) => {
+      if (cancelled || !info) return;
+      try {
+        if (window.sessionStorage.getItem(`comandaya_update_dismissed_${info.version}`) === '1') {
+          return;
+        }
+      } catch {
+        // ignorar si sessionStorage no está disponible
+      }
+      setAvailableUpdate(info);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleDismissUpdate = () => {
+    if (availableUpdate) {
+      try {
+        window.sessionStorage.setItem(
+          `comandaya_update_dismissed_${availableUpdate.version}`,
+          '1'
+        );
+      } catch {
+        // ignorar si sessionStorage no está disponible
+      }
+    }
+    setAvailableUpdate(null);
+  };
 
   useEffect(() => {
     try {
@@ -1598,6 +1633,9 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
+      {availableUpdate && (
+        <UpdateBanner update={availableUpdate} onDismiss={handleDismissUpdate} />
+      )}
       {subscription && subscription.status === 'trial' && !hasLifetimeAdminAccess && (
         <SubscriptionTrialBanner
           subscription={subscription}
