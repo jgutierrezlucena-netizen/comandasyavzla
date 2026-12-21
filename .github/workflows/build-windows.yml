@@ -1,15 +1,48 @@
-Agrega a mi proyecto ComandaYaPOS (jgutierrezlucena-netizen/comandasyavzla) un aviso automático de nueva actualización consultando GitHub Releases, sin romper la vista previa web ni la compilación en Electron:
+name: Build comandasyavzla Windows EXE
 
-1. Crea un servicio src/services/updateChecker.ts que:
-   - Lea la versión actual desde package.json (o una constante centralizada) y la compare con el último release en https://api.github.com/repos/jgutierrezlucena-netizen/comandasyavzla/releases/latest (con cache: 'no-store').
-   - Si el tag del release es mayor que la versión actual (comparación semántica vX.Y.Z), devuelva { version, url, notes }, donde url priorice el asset .exe y si no exista use html_url.
-   - Maneje errores de red o falta de releases en silencio (sin bloquear la app ni romper la vista previa).
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
 
-2. Crea un componente discreto (por ejemplo, src/components/UpdateBanner.tsx) en español que muestre:
-   - "Nueva actualización disponible (vX.Y.Z)"
-   - Botón "Descargar .exe" (en Electron usa shell.openExternal si está disponible; en web abre en pestaña nueva)
-   - Botón para cerrar/posponer el aviso.
+permissions:
+  contents: write
 
-3. Integra el chequeo al iniciar la app (en App.tsx o en el layout principal), sin importar módulos de Node/Electron directamente en código que rompa Vite en el navegador.
+jobs:
+  build-windows:
+    runs-on: windows-latest
 
-4. Mantén intacta la compatibilidad con VITE_BASE || './' en vite.config.ts y no alteres el flujo de impresión con QZ Tray ni el envío de comprobantes por WhatsApp.
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Build web app
+        run: npm run build
+        env:
+          VITE_BASE: ./
+
+      - name: Package Electron EXE
+        run: npx electron-builder --win --x64 --publish never
+
+      - name: Upload EXE Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ComandaYaPOS-Windows-EXE
+          path: release/*.exe
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/*.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
