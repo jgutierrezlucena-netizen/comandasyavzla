@@ -7,7 +7,7 @@ import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
   return {
-    base: '/comandasyavzla/',
+    base: process.env.VITE_BASE || './',
     
     plugins: [
       react(),
