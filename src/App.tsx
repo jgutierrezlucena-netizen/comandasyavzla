@@ -75,7 +75,11 @@ import {
   SubscriptionPaywallModal,
   SubscriptionTrialBanner,
 } from './components/SubscriptionPaywallModal';
-import { checkForAppUpdate, UpdateInfo } from './services/updateChecker';
+import {
+  checkForAppUpdate,
+  CURRENT_APP_VERSION,
+  UpdateInfo,
+} from './services/updateChecker';
 import { UpdateBanner } from './components/UpdateBanner';
 
 type AppTab = 'pos' | 'comandas' | 'menu' | 'resumen';
@@ -1136,9 +1140,14 @@ export default function App() {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col">
         <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between gap-8">
-          <span className="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0">
-            {authMode === 'login' && storePrompt.localName ? storePrompt.localName : 'ComandaYa'}
-          </span>
+          <div className="inline-flex items-center gap-2 whitespace-nowrap shrink-0">
+            <span className="text-lg font-bold tracking-tight text-slate-900">
+              {authMode === 'login' && storePrompt.localName ? storePrompt.localName : 'ComandaYa'}
+            </span>
+            <span className="font-mono text-[11px] font-semibold text-slate-500 bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded tabular-nums">
+              v{CURRENT_APP_VERSION}
+            </span>
+          </div>
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
             <span className="whitespace-nowrap shrink-0">Solo Domicilio</span>
             <span className="whitespace-nowrap shrink-0">Comandas Cocina</span>
@@ -1658,6 +1667,12 @@ export default function App() {
             />
           )}
           <span>{restaurant.name}</span>
+          <span
+            title={`Versión de la aplicación: v${CURRENT_APP_VERSION}`}
+            className="font-mono text-[11px] font-semibold text-slate-500 bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded tabular-nums"
+          >
+            v{CURRENT_APP_VERSION}
+          </span>
         </button>
 
         <nav className="hidden md:flex items-center gap-5 text-sm font-medium">

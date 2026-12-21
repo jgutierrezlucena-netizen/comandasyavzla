@@ -151,6 +151,7 @@ import {
   subscribePrintToneSettings,
 } from '../utils/printToneSettings';
 import { PrintToneConfigurator } from './PrintToneConfigurator';
+import { CURRENT_APP_VERSION } from '../services/updateChecker';
 
 export type ManageTab = 'menu' | 'customers' | 'drivers' | 'zones' | 'printers' | 'account';
 
@@ -3070,10 +3071,15 @@ export function MenuDriversView({
                   Información vinculada a tu registro. Estos datos son fijos y solo pueden ser editados por la cuenta administradora.
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-slate-600 bg-slate-100 border border-slate-200 rounded-md self-start sm:self-auto shrink-0">
-                <Lock className="w-3 h-3 text-slate-500" />
-                Solo lectura
-              </span>
+              <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+                <span className="font-mono text-[11px] font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-2 py-1 rounded-md tabular-nums">
+                  Versión v{CURRENT_APP_VERSION}
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-slate-600 bg-slate-100 border border-slate-200 rounded-md">
+                  <Lock className="w-3 h-3 text-slate-500" />
+                  Solo lectura
+                </span>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
