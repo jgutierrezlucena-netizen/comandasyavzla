@@ -23,6 +23,8 @@ jobs:
 
       - name: Build web app
         run: npm run build
+        env:
+          VITE_BASE: ./
 
       - name: Package Electron EXE
         run: npx electron-builder --win --x64 --publish never
