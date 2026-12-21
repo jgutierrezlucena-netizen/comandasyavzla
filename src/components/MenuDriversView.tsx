@@ -158,6 +158,8 @@ import {
   buildTestQzTicketText,
   loadQzTraySettings,
   printRawTicketWithQzTray,
+  printVisualTicketWithQzTray,
+  renderTestQzVisualHex,
   saveQzTraySettings,
   subscribeQzTraySettings,
 } from '../utils/qzTrayPrinter';
@@ -1300,17 +1302,39 @@ export function MenuDriversView({
     setTestingQzTray(true);
     try {
       const targetName = qzSettings.printerName.trim() || QZ_DEFAULT_PRINTER_NAME;
-      const rawPayload = buildTestQzTicketText(restaurant.name, targetName);
-      const { printerUsed } = await printRawTicketWithQzTray({
-        printerName: targetName,
-        rawPayload,
-        copies: 1,
-        jobName: 'Prueba ComandaYa POS',
-      });
-      setQzStatusMsg({
-        type: 'ok',
-        message: `Impresión directa enviada a "${printerUsed}" (ISO-8859-1, 48 columnas con corte ESC/POS).`,
-      });
+      if (qzSettings.visualMode) {
+        const hexPayload = await renderTestQzVisualHex({
+          restaurantName: restaurant.name,
+          logoUrl: printerShowLogo ? logoUrl : '',
+          printerName: targetName,
+          paperWidth: printerWidth,
+          tone: printTone,
+          autoCut: printerAutoCut,
+        });
+        const { printerUsed } = await printVisualTicketWithQzTray({
+          printerName: targetName,
+          hexPayload,
+          copies: 1,
+          jobName: 'Prueba Visual ComandaYa POS',
+        });
+        const widthDots = printerWidth === '58mm' ? 384 : 576;
+        setQzStatusMsg({
+          type: 'ok',
+          message: `Prueba visual enviada a "${printerUsed}" (${widthDots}px alto contraste con tus ajustes de tono y corte ESC/POS).`,
+        });
+      } else {
+        const rawPayload = buildTestQzTicketText(restaurant.name, targetName);
+        const { printerUsed } = await printRawTicketWithQzTray({
+          printerName: targetName,
+          rawPayload,
+          copies: 1,
+          jobName: 'Prueba ComandaYa POS',
+        });
+        setQzStatusMsg({
+          type: 'ok',
+          message: `Impresión rápida enviada a "${printerUsed}" (ISO-8859-1, 48 columnas con corte ESC/POS).`,
+        });
+      }
     } catch (err) {
       const msg =
         err instanceof Error
@@ -2774,7 +2798,9 @@ export function MenuDriversView({
                     Impresión directa silenciosa con QZ Tray (sin cuadro de Windows)
                   </h2>
                   <p className="text-xs text-slate-600 mt-0.5">
-                    Envía las comandas y arqueos en texto plano ESC/POS (48 columnas, ISO-8859-1) con inicio y corte automático directamente a tu impresora térmica.
+                    {qzSettings.visualMode
+                      ? 'Envía el diseño visual exacto (576px alto contraste) aplicando tus ajustes de papel, márgenes, fuente y tono con corte automático ESC/POS.'
+                      : 'Envía las comandas y arqueos en texto plano rápido ESC/POS (48 columnas, ISO-8859-1) con inicio y corte automático.'}
                   </p>
                 </div>
 
@@ -2803,6 +2829,37 @@ export function MenuDriversView({
                     Imprimir directo con QZ Tray
                   </span>
                 </label>
+              </div>
+
+              <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div>
+                  <div className="text-xs font-semibold text-slate-900">
+                    Usar diseño visual (más oscuro y fiel)
+                  </div>
+                  <p className="text-[11px] text-slate-600 mt-0.5">
+                    Aplica tono/grosor de tinta, tipo y tamaño de letra, logo, márgenes y espaciado del módulo inferior. Si lo desactivas, usa texto rápido ESC/POS.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={qzSettings.visualMode}
+                  aria-label="Usar diseño visual (más oscuro y fiel)"
+                  onClick={() => {
+                    const next = { ...qzSettings, visualMode: !qzSettings.visualMode };
+                    setQzSettings(next);
+                    saveQzTraySettings(next);
+                  }}
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors shrink-0 ${
+                    qzSettings.visualMode ? 'bg-slate-900' : 'bg-slate-300'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                      qzSettings.visualMode ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">

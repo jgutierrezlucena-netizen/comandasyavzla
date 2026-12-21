@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, Copy, Printer, Scissors, Settings2, SlidersHorizontal, X } from 'lucide-react';
 import {
@@ -34,6 +34,8 @@ import {
   buildArqueoQzTicketText,
   loadQzTraySettings,
   printRawTicketWithQzTray,
+  printVisualTicketWithQzTray,
+  renderTicketElementToEscPosHex,
   subscribeQzTraySettings,
 } from '../utils/qzTrayPrinter';
 
@@ -165,6 +167,7 @@ export function ArqueoPrintModal({
   const [qzSettings, setQzSettings] = useState<QzTraySettings>(() => loadQzTraySettings());
   const [showToneEditor, setShowToneEditor] = useState(false);
   const [showDirectGuide, setShowDirectGuide] = useState(false);
+  const ticketPreviewRef = useRef<HTMLDivElement | null>(null);
 
   const inIframe = isEmbeddedInIframe();
   const serialSupported = isWebSerialSupported();
@@ -290,22 +293,44 @@ export function ArqueoPrintModal({
     setPrintStatus(null);
     setPrintingQz(true);
     try {
-      const rawPayload = buildArqueoQzTicketText({
-        session,
-        metrics,
-        restaurant,
-        autoCut,
-      });
-      const { printerUsed } = await printRawTicketWithQzTray({
-        printerName: qzSettings.printerName,
-        rawPayload,
-        copies: 1,
-        jobName: `Arqueo ${turnoStr}`,
-      });
-      setPrintStatus({
-        type: 'ok',
-        message: `Arqueo impreso directo en "${printerUsed}" con QZ Tray.`,
-      });
+      if (qzSettings.visualMode) {
+        if (!ticketPreviewRef.current) {
+          throw new Error('No se encontró la vista previa del arqueo para rasterizar.');
+        }
+        const hexPayload = await renderTicketElementToEscPosHex({
+          element: ticketPreviewRef.current,
+          paperWidth,
+          tone,
+          autoCut,
+        });
+        const { printerUsed } = await printVisualTicketWithQzTray({
+          printerName: qzSettings.printerName,
+          hexPayload,
+          copies: 1,
+          jobName: `Arqueo ${turnoStr}`,
+        });
+        setPrintStatus({
+          type: 'ok',
+          message: `Arqueo impreso con diseño visual en "${printerUsed}" con QZ Tray.`,
+        });
+      } else {
+        const rawPayload = buildArqueoQzTicketText({
+          session,
+          metrics,
+          restaurant,
+          autoCut,
+        });
+        const { printerUsed } = await printRawTicketWithQzTray({
+          printerName: qzSettings.printerName,
+          rawPayload,
+          copies: 1,
+          jobName: `Arqueo ${turnoStr}`,
+        });
+        setPrintStatus({
+          type: 'ok',
+          message: `Arqueo impreso directo en "${printerUsed}" con QZ Tray.`,
+        });
+      }
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'No se pudo conectar con QZ Tray.';
       setPrintStatus({
@@ -719,6 +744,7 @@ export function ArqueoPrintModal({
 
           <div className="p-5 bg-slate-50 max-h-[55vh] overflow-y-auto">
             <div
+              ref={ticketPreviewRef}
               className={`mx-auto bg-white border border-black/40 rounded-lg overflow-hidden ${toneClasses} ${
                 paperWidth === '58mm'
                   ? 'w-[58mm] max-w-full print-58mm'
@@ -750,7 +776,13 @@ export function ArqueoPrintModal({
               </span>
               {qzSettings.enabled ? (
                 <span className="font-semibold text-emerald-700">
-                  QZ Tray activo: {qzSettings.printerName || 'Predeterminada'} (48 col)
+                  QZ Tray activo: {qzSettings.printerName || 'Predeterminada'} (
+                  {qzSettings.visualMode
+                    ? paperWidth === '58mm'
+                      ? 'Diseño visual 384px'
+                      : 'Diseño visual 576px'
+                    : 'Texto 48 col'}
+                  )
                 </span>
               ) : directHardwareSupported && pairedCount > 0 ? (
                 <span className="font-semibold text-emerald-700">

@@ -48,6 +48,8 @@ import {
   buildOrderQzTicketText,
   loadQzTraySettings,
   printRawTicketWithQzTray,
+  printVisualTicketWithQzTray,
+  renderTicketElementToEscPosHex,
   subscribeQzTraySettings,
 } from '../utils/qzTrayPrinter';
 
@@ -171,6 +173,7 @@ export function ComandaModal({
   const [showDirectGuide, setShowDirectGuide] = useState(false);
   const [copiedKioskFlag, setCopiedKioskFlag] = useState(false);
   const autoPrintFiredRef = useRef(false);
+  const ticketPreviewRef = useRef<HTMLDivElement | null>(null);
 
   const inIframe = isEmbeddedInIframe();
   const serialSupported = isWebSerialSupported();
@@ -320,24 +323,48 @@ export function ComandaModal({
     setPrintStatus(null);
     setPrintingQz(true);
     try {
-      const rawPayload = buildOrderQzTicketText({
-        order,
-        restaurant,
-        mode: ticketTab,
-        autoCut,
-      });
-      const { printerUsed } = await printRawTicketWithQzTray({
-        printerName: qzSettings.printerName,
-        rawPayload,
-        copies,
-        jobName: `Comanda ${folioStr}`,
-      });
-      setPrintStatus({
-        type: 'ok',
-        message: `Comanda impresa directo en "${printerUsed}" con QZ Tray (${copies} ${
-          copies === 1 ? 'copia' : 'copias'
-        }).`,
-      });
+      if (qzSettings.visualMode) {
+        if (!ticketPreviewRef.current) {
+          throw new Error('No se encontró la vista previa de la comanda para rasterizar.');
+        }
+        const hexPayload = await renderTicketElementToEscPosHex({
+          element: ticketPreviewRef.current,
+          paperWidth,
+          tone,
+          autoCut,
+        });
+        const { printerUsed } = await printVisualTicketWithQzTray({
+          printerName: qzSettings.printerName,
+          hexPayload,
+          copies,
+          jobName: `Comanda ${folioStr}`,
+        });
+        setPrintStatus({
+          type: 'ok',
+          message: `Comanda impresa con diseño visual en "${printerUsed}" con QZ Tray (${copies} ${
+            copies === 1 ? 'copia' : 'copias'
+          }).`,
+        });
+      } else {
+        const rawPayload = buildOrderQzTicketText({
+          order,
+          restaurant,
+          mode: ticketTab,
+          autoCut,
+        });
+        const { printerUsed } = await printRawTicketWithQzTray({
+          printerName: qzSettings.printerName,
+          rawPayload,
+          copies,
+          jobName: `Comanda ${folioStr}`,
+        });
+        setPrintStatus({
+          type: 'ok',
+          message: `Comanda impresa directo en "${printerUsed}" con QZ Tray (${copies} ${
+            copies === 1 ? 'copia' : 'copias'
+          }).`,
+        });
+      }
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'No se pudo conectar con QZ Tray.';
       setPrintStatus({
@@ -776,6 +803,7 @@ export function ComandaModal({
 
           <div className="p-5 bg-slate-50 max-h-[50vh] overflow-y-auto">
             <div
+              ref={ticketPreviewRef}
               className={`mx-auto bg-white border border-black/40 rounded-lg overflow-hidden ${toneClasses} ${
                 paperWidth === '58mm'
                   ? 'w-[58mm] max-w-full print-58mm'
@@ -807,7 +835,13 @@ export function ComandaModal({
               </span>
               {qzSettings.enabled ? (
                 <span className="font-semibold text-emerald-700">
-                  QZ Tray activo: {qzSettings.printerName || 'Predeterminada'} (48 col)
+                  QZ Tray activo: {qzSettings.printerName || 'Predeterminada'} (
+                  {qzSettings.visualMode
+                    ? paperWidth === '58mm'
+                      ? 'Diseño visual 384px'
+                      : 'Diseño visual 576px'
+                    : 'Texto 48 col'}
+                  )
                 </span>
               ) : selectedPrinter?.connectionType === 'Red LAN / IP' ? (
                 <span className="font-medium text-slate-700">
