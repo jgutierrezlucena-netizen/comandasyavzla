@@ -8,7 +8,17 @@ import './index.css';
 const isFileProtocol =
   typeof window !== 'undefined' && window.location.protocol === 'file:';
 
-if (!isFileProtocol) {
+const isCapacitorNative =
+  typeof window !== 'undefined' &&
+  Boolean(
+    (
+      window as unknown as {
+        Capacitor?: { isNativePlatform?: () => boolean };
+      }
+    ).Capacitor?.isNativePlatform?.()
+  );
+
+if (!isFileProtocol && !isCapacitorNative) {
   const updateSW = registerSW({
     immediate: true,
     onNeedRefresh() {
