@@ -95,12 +95,13 @@ jobs:
                 "            keyAlias System.getenv(\"KEY_ALIAS\")",
                 "            keyPassword System.getenv(\"KEY_PASSWORD\")",
                 "        }",
-                "    }",
+                "    }"
               ].join("\n");
 
               if (!gradle.includes("signingConfigs {")) {
                 gradle = gradle.replace("    buildTypes {", `${signingBlock}\n    buildTypes {`);
               }
+
               if (!gradle.includes("signingConfig signingConfigs.release")) {
                 gradle = gradle.replace(
                   /buildTypes\s*\{\s*release\s*\{/,
@@ -127,6 +128,8 @@ jobs:
           cd android
           chmod +x gradlew
           if [ "${{ steps.signing.outputs.signed_release }}" = "true" ]; then
+            echo "Largo clave: ${#KEYSTORE_PASSWORD} | Bytes keystore: $(wc -c < app/release.keystore)"
+            keytool -list -keystore app/release.keystore -storepass "$KEYSTORE_PASSWORD" || true
             ./gradlew assembleRelease --no-daemon
             APK_SRC=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
             cp "$APK_SRC" "../android-dist/ComandaYaPOS-v${VERSION}.apk"
@@ -148,8 +151,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ steps.pkg.outputs.tag }}"
-          APK_FILE=$(basename android-dist/*.apk)
-          if gh release view "$TAG" --json assets -q ".assets[].name" 2>/dev/null | grep -Fxq "$APK_FILE"; then
+          if gh release view "$TAG" --json assets -q ".assets[].name" 2>/dev/null | grep -q ".apk"; then
             echo "should_release=false" >> "$GITHUB_OUTPUT"
           else
             echo "should_release=true" >> "$GITHUB_OUTPUT"
