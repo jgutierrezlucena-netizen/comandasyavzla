@@ -182,10 +182,10 @@ export function ComandasBoardView({
   };
 
   return (
-    <div className="space-y-5">
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col gap-3">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div>
+    <div className="space-y-5 min-w-0 w-full max-w-full">
+      <div className="bg-white border border-slate-200 rounded-xl p-3.5 sm:p-4 flex flex-col gap-3 min-w-0 w-full max-w-full">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 min-w-0">
+          <div className="min-w-0">
             <h1 className="text-lg font-semibold text-slate-900">
               Tablero de Comandas: Retiro y Delivery
             </h1>
@@ -194,7 +194,7 @@ export function ComandasBoardView({
             </p>
           </div>
 
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg self-start md:self-auto">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-1 p-1 bg-slate-100 rounded-lg self-start md:self-auto max-w-full">
             <button
               type="button"
               onClick={() => setModeFilter('all')}
@@ -233,7 +233,7 @@ export function ComandasBoardView({
           </div>
         </div>
 
-        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto">
+        <div className="w-full max-w-full min-w-0 flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto overscroll-x-contain">
           <button
             type="button"
             onClick={() => setFilter('active')}

@@ -291,17 +291,19 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({
       <button
         type="button"
         onClick={handleClick}
-        className={`inline-flex items-center gap-1.5 rounded-lg font-semibold transition-colors whitespace-nowrap shrink-0 ${
+        className={`inline-flex items-center gap-1 sm:gap-1.5 rounded-lg font-semibold transition-colors whitespace-nowrap shrink-0 ${
+          compact ? 'px-2 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs' : 'px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs'
+        } ${
           isInstallable
-            ? 'px-3 py-2 text-xs text-white bg-orange-600 hover:bg-orange-700'
-            : 'px-3 py-2 text-xs text-orange-700 bg-orange-50 border border-orange-200 hover:bg-orange-100'
+            ? 'text-white bg-orange-600 hover:bg-orange-700'
+            : 'text-orange-700 bg-orange-50 border border-orange-200 hover:bg-orange-100'
         }`}
       >
-        <Download className="w-3.5 h-3.5" />
+        <Download className="w-3.5 h-3.5 shrink-0" />
         {compact
           ? isInstallable
-            ? 'Instalar App'
-            : 'Android / PC'
+            ? 'Instalar'
+            : 'App'
           : isInstallable
           ? 'Instalar App'
           : isIOS
@@ -381,7 +383,7 @@ export const OfflineIndicator: React.FC = () => {
   if (isOnline) return null;
 
   return (
-    <div className="no-print fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-lg bg-amber-600 px-3 py-2 text-xs font-semibold text-white shadow-lg">
+    <div className="no-print fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-3 right-3 sm:right-auto z-50 flex items-center gap-2 rounded-lg bg-amber-600 px-3 py-2 text-xs font-semibold text-white shadow-lg">
       <WifiOff className="w-3.5 h-3.5 shrink-0" />
       <span>Sin conexión — Mostrando datos guardados en caché</span>
     </div>

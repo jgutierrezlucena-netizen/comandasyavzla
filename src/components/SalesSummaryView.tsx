@@ -124,9 +124,9 @@ export function SalesSummaryView({
   }, [scopedOrders]);
 
   return (
-    <div className="space-y-6">
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="space-y-1">
+    <div className="space-y-6 min-w-0 w-full max-w-full">
+      <div className="bg-white border border-slate-200 rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 min-w-0 w-full max-w-full">
+        <div className="space-y-1 min-w-0">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-lg font-semibold text-slate-900">
               Caja, Arqueo y Resumen de Ventas
@@ -306,7 +306,7 @@ export function SalesSummaryView({
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden min-w-0 w-full max-w-full">
         <div className="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h2 className="text-sm font-semibold text-slate-900">Historial de comandas</h2>
           <div className="relative w-full sm:w-72">

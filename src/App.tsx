@@ -1140,13 +1140,13 @@ export default function App() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col">
-        <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between gap-8">
-          <div className="inline-flex items-center gap-2 whitespace-nowrap shrink-0">
-            <span className="text-lg font-bold tracking-tight text-slate-900">
+      <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-slate-50 flex flex-col">
+        <header className="w-full max-w-full bg-white border-b border-slate-200 px-3 sm:px-6 py-3 sm:py-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-6 sticky top-[env(safe-area-inset-top,0px)] z-30">
+          <div className="min-w-0 inline-flex items-center gap-1.5 sm:gap-2">
+            <span className="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">
               {authMode === 'login' && storePrompt.localName ? storePrompt.localName : 'ComandaYa'}
             </span>
-            <span className="font-mono text-[11px] font-semibold text-slate-500 bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded tabular-nums">
+            <span className="font-mono text-[10px] sm:text-[11px] font-semibold text-slate-500 bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded tabular-nums shrink-0">
               v{CURRENT_APP_VERSION}
             </span>
           </div>
@@ -1156,21 +1156,21 @@ export default function App() {
             <span className="whitespace-nowrap shrink-0">Repartidores</span>
             <span className="whitespace-nowrap shrink-0">Corte Diario</span>
           </nav>
-          <div className="flex items-center gap-2 shrink-0">
-            <PWAInstallButton />
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <PWAInstallButton compact />
             <button
               type="button"
               onClick={handleGoogleLogin}
               disabled={authLoading}
-              className="px-4 py-2 text-xs font-semibold text-white bg-orange-600 hover:bg-orange-700 rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-semibold text-white bg-orange-600 hover:bg-orange-700 rounded-lg transition-colors whitespace-nowrap shrink-0"
             >
               {authLoading ? 'Conectando...' : 'Entrar con Google'}
             </button>
           </div>
         </header>
 
-        <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 space-y-6">
+        <main className="flex-1 max-w-6xl w-full min-w-0 mx-auto px-3 sm:px-6 py-6 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-center">
+          <div className="lg:col-span-6 min-w-0 space-y-6">
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 leading-tight [text-wrap:balance]">
               Ventas a domicilio y comandas rápidas para tu restaurante
             </h1>
@@ -1217,8 +1217,8 @@ export default function App() {
             </div>
           </div>
 
-          <div className="lg:col-span-6">
-            <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 max-w-md mx-auto space-y-5">
+          <div className="lg:col-span-6 min-w-0">
+            <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-8 max-w-md mx-auto space-y-5">
               <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg">
                 <button
                   type="button"
@@ -1411,9 +1411,9 @@ export default function App() {
 
   if (!user.emailVerified) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col">
-        <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between gap-8">
-          <span className="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0">
+      <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-slate-50 flex flex-col">
+        <header className="w-full max-w-full bg-white border-b border-slate-200 px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-8 sticky top-[env(safe-area-inset-top,0px)] z-30">
+          <span className="min-w-0 truncate text-base sm:text-lg font-bold tracking-tight text-slate-900">
             ComandaYa
           </span>
           <div className="hidden md:flex items-center gap-6 text-sm text-slate-500">
@@ -1422,13 +1422,13 @@ export default function App() {
           <button
             type="button"
             onClick={() => logoutUser()}
-            className="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             Cerrar sesión
           </button>
         </header>
 
-        <main className="flex-1 flex items-center justify-center p-6">
+        <main className="flex-1 flex items-center justify-center p-3 sm:p-6">
           <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-5">
             <div className="flex items-center gap-3 text-orange-600">
               <MailCheck className="w-6 h-6 shrink-0" />
@@ -1539,9 +1539,9 @@ export default function App() {
 
   if (!restaurant) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col">
-        <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between gap-8">
-          <span className="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0">
+      <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-slate-50 flex flex-col">
+        <header className="w-full max-w-full bg-white border-b border-slate-200 px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-8 sticky top-[env(safe-area-inset-top,0px)] z-30">
+          <span className="min-w-0 truncate text-base sm:text-lg font-bold tracking-tight text-slate-900">
             ComandaYa
           </span>
           <div className="hidden md:flex items-center gap-6 text-sm text-slate-500">
@@ -1550,13 +1550,13 @@ export default function App() {
           <button
             type="button"
             onClick={() => logoutUser()}
-            className="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             Cerrar sesión
           </button>
         </header>
 
-        <main className="flex-1 flex items-center justify-center p-6">
+        <main className="flex-1 flex items-center justify-center p-3 sm:p-6">
           <form
             onSubmit={handleSetupSubmit}
             className="w-full max-w-lg bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-5"
@@ -1643,7 +1643,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-slate-50 flex flex-col">
       {availableUpdate && (
         <UpdateBanner update={availableUpdate} onDismiss={handleDismissUpdate} />
       )}
@@ -1654,24 +1654,24 @@ export default function App() {
           onSubscribe={() => setSubscriptionModalOpen(true)}
         />
       )}
-      <header className="no-print bg-white border-b border-slate-200 px-4 sm:px-6 h-16 flex items-center justify-between gap-8 sticky top-0 z-30">
+      <header className="no-print w-full max-w-full bg-white border-b border-slate-200 px-3 sm:px-6 min-h-14 sm:h-16 py-2 sm:py-0 flex items-center justify-between gap-2 sm:gap-5 sticky top-[env(safe-area-inset-top,0px)] z-30">
         <button
           type="button"
           onClick={() => setActiveTab('pos')}
-          className="inline-flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 text-left"
+          className="min-w-0 flex-1 md:flex-initial inline-flex items-center gap-1.5 sm:gap-2.5 text-base sm:text-lg font-bold tracking-tight text-slate-900 text-left"
         >
           {logoUrl && (
             <img
               src={logoUrl}
               alt={`Logo de ${restaurant.name}`}
               referrerPolicy="no-referrer"
-              className="h-8 w-auto max-w-[96px] object-contain rounded"
+              className="h-7 sm:h-8 w-auto max-w-[68px] sm:max-w-[96px] object-contain rounded shrink-0"
             />
           )}
-          <span>{restaurant.name}</span>
+          <span className="truncate">{restaurant.name}</span>
           <span
             title={`Versión de la aplicación: v${CURRENT_APP_VERSION}`}
-            className="font-mono text-[11px] font-semibold text-slate-500 bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded tabular-nums"
+            className="font-mono text-[10px] sm:text-[11px] font-semibold text-slate-500 bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded tabular-nums shrink-0"
           >
             v{CURRENT_APP_VERSION}
           </span>
@@ -1746,7 +1746,7 @@ export default function App() {
           </button>
         </nav>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <PWAInstallButton compact />
           {twoFactor?.enabled && (
             <button
@@ -1761,16 +1761,16 @@ export default function App() {
                   'Sesión bloqueada manualmente por el usuario'
                 ).catch(() => {});
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-orange-700 bg-orange-50 border border-orange-200 hover:bg-orange-100 rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-orange-700 bg-orange-50 border border-orange-200 hover:bg-orange-100 rounded-lg transition-colors whitespace-nowrap shrink-0"
             >
               <LockKeyhole className="w-3.5 h-3.5" />
-              Bloquear
+              <span className="hidden sm:inline">Bloquear</span>
             </button>
           )}
           <button
             type="button"
             onClick={() => logoutUser()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             <LogOut className="w-3.5 h-3.5" />
             Salir
@@ -1778,7 +1778,7 @@ export default function App() {
         </div>
       </header>
 
-      <nav className="no-print md:hidden bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-1 overflow-x-auto">
+      <nav className="no-print md:hidden w-full max-w-full min-w-0 bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-1.5 overflow-x-auto overscroll-x-contain">
         <button
           type="button"
           onClick={() => setActiveTab('pos')}
@@ -1861,7 +1861,7 @@ export default function App() {
         )}
       </nav>
 
-      <main key={user.uid} className="no-print flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6">
+      <main key={user.uid} className="no-print flex-1 max-w-[1440px] w-full min-w-0 mx-auto px-3 sm:px-6 py-4 sm:py-6 overflow-x-hidden">
         {activeTab === 'pos' && (
           <PosView
             key={user.uid}
@@ -2068,13 +2068,13 @@ export default function App() {
       )}
 
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-3 animate-bounce">
+        <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] right-3 sm:right-6 left-3 sm:left-auto max-w-md z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-3 animate-bounce">
           <ReceiptText className="w-5 h-5 text-orange-400 shrink-0" />
-          <span className="text-xs font-semibold">{toastMessage}</span>
+          <span className="text-xs font-semibold min-w-0 flex-1">{toastMessage}</span>
           <button
             type="button"
             onClick={() => setToastMessage(null)}
-            className="text-slate-400 hover:text-white p-1 text-sm font-bold"
+            className="text-slate-400 hover:text-white p-1 text-sm font-bold shrink-0"
           >
             ×
           </button>

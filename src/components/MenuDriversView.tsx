@@ -1380,9 +1380,9 @@ export function MenuDriversView({
   };
 
   return (
-    <div className="space-y-5">
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
+    <div className="space-y-5 min-w-0 w-full max-w-full">
+      <div className="bg-white border border-slate-200 rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 min-w-0 w-full max-w-full">
+        <div className="min-w-0">
           <h1 className="text-lg font-semibold text-slate-900">
             Menú, Repartidores y Zonas de Envío
           </h1>
@@ -1391,7 +1391,7 @@ export function MenuDriversView({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg w-full lg:w-auto max-w-full min-w-0">
           <button
             type="button"
             onClick={() => {
@@ -1516,8 +1516,8 @@ export function MenuDriversView({
       )}
 
       {tab === 'menu' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-4 space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start min-w-0 w-full">
+          <div className="lg:col-span-4 space-y-6 min-w-0 w-full">
             <form
               onSubmit={handleSaveItem}
               className="bg-white border border-slate-200 rounded-xl p-5 space-y-3.5"
@@ -1808,7 +1808,7 @@ export function MenuDriversView({
             </div>
           </div>
 
-          <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <div className="lg:col-span-8 min-w-0 w-full bg-white border border-slate-200 rounded-xl overflow-hidden">
             <div className="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-semibold text-slate-900">Catálogo actual</h2>
@@ -1913,10 +1913,10 @@ export function MenuDriversView({
       )}
 
       {tab === 'drivers' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start min-w-0 w-full">
           <form
             onSubmit={handleSaveDriver}
-            className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-5 space-y-3.5"
+            className="lg:col-span-4 min-w-0 w-full bg-white border border-slate-200 rounded-xl p-5 space-y-3.5"
           >
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
@@ -2006,7 +2006,7 @@ export function MenuDriversView({
             </button>
           </form>
 
-          <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <div className="lg:col-span-8 min-w-0 w-full bg-white border border-slate-200 rounded-xl overflow-hidden">
             <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
               <h2 className="text-sm font-semibold text-slate-900">Equipo de reparto</h2>
               <span className="text-xs text-slate-500 tabular-nums">
@@ -2095,10 +2095,10 @@ export function MenuDriversView({
           : customers;
 
         return (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start min-w-0 w-full">
             <form
               onSubmit={handleSaveCustomer}
-              className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-5 space-y-3.5"
+              className="lg:col-span-4 min-w-0 w-full bg-white border border-slate-200 rounded-xl p-5 space-y-3.5"
             >
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
@@ -2172,7 +2172,7 @@ export function MenuDriversView({
               </button>
             </form>
 
-            <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <div className="lg:col-span-8 min-w-0 w-full bg-white border border-slate-200 rounded-xl overflow-hidden">
               <div className="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h2 className="text-sm font-semibold text-slate-900">
@@ -2560,10 +2560,10 @@ export function MenuDriversView({
       )}
 
       {tab === 'printers' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start min-w-0 w-full">
           <form
             onSubmit={handleSavePrinter}
-            className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 space-y-3.5"
+            className="lg:col-span-5 min-w-0 w-full bg-white border border-slate-200 rounded-xl p-5 space-y-3.5"
           >
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
@@ -2789,7 +2789,7 @@ export function MenuDriversView({
             </button>
           </form>
 
-          <div className="lg:col-span-7 space-y-4">
+          <div className="lg:col-span-7 min-w-0 w-full space-y-4">
             <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3.5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
@@ -3480,8 +3480,8 @@ export function MenuDriversView({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-6 bg-white border border-slate-200 rounded-xl p-6 space-y-5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start min-w-0 w-full">
+          <div className="lg:col-span-6 min-w-0 w-full bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-5">
             <div>
               <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
                 <ImagePlus className="w-4 h-4 text-orange-600" />

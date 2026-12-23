@@ -486,7 +486,7 @@ export function PosView({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 min-w-0 w-full max-w-full">
       {openCashSession === null && onGoToCaja && (
         <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="text-xs text-amber-900">
@@ -502,11 +502,11 @@ export function PosView({
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <section className="lg:col-span-7 xl:col-span-8 space-y-4">
-        <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start min-w-0 w-full">
+      <section className="lg:col-span-7 xl:col-span-8 space-y-4 min-w-0 w-full">
+        <div className="bg-white border border-slate-200 rounded-xl p-3.5 sm:p-4 space-y-4 min-w-0 w-full">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
+            <div className="min-w-0">
               <h1 className="text-lg font-semibold text-slate-900">
                 Catálogo para entrega a domicilio
               </h1>
@@ -514,7 +514,7 @@ export function PosView({
                 Selecciona platillos con un clic para armar la comanda de cocina y reparto
               </p>
             </div>
-            <div className="relative w-full sm:w-64">
+            <div className="relative w-full sm:w-64 shrink-0">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
@@ -526,7 +526,7 @@ export function PosView({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <div className="flex flex-wrap items-center gap-1.5 w-full max-w-full">
             <button
               type="button"
               onClick={() => setActiveCategory('Todos')}
@@ -626,24 +626,24 @@ export function PosView({
         )}
       </section>
 
-      <aside className="lg:col-span-5 xl:col-span-4 bg-white border border-slate-200 rounded-xl overflow-hidden lg:sticky lg:top-6 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
-        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+      <aside className="lg:col-span-5 xl:col-span-4 min-w-0 w-full bg-white border border-slate-200 rounded-xl overflow-hidden lg:sticky lg:top-6 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
+        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-200 flex items-center justify-between gap-2 min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
             {orderMode === 'retiro' ? (
               <Store className="w-4 h-4 text-orange-600 shrink-0" />
             ) : (
               <Bike className="w-4 h-4 text-orange-600 shrink-0" />
             )}
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-slate-900 truncate">
               {orderMode === 'retiro' ? 'Apartado Retiro' : 'Apartado Delivery'}
             </h2>
           </div>
-          <span className="font-mono text-xs font-semibold text-slate-600 tabular-nums">
+          <span className="font-mono text-xs font-semibold text-slate-600 tabular-nums shrink-0">
             Folio {formatFolio(restaurant.nextFolio)}
           </span>
         </div>
 
-        <form onSubmit={handleSubmitOrder} className="p-5 space-y-4">
+        <form onSubmit={handleSubmitOrder} className="p-3.5 sm:p-5 space-y-4">
           <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-lg">
             <button
               type="button"

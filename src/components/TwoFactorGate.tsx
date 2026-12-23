@@ -192,9 +192,9 @@ export function TwoFactorGate({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
-      <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between gap-8">
-        <span className="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-slate-50 flex flex-col">
+      <header className="w-full max-w-full bg-white border-b border-slate-200 px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-8 sticky top-[env(safe-area-inset-top,0px)] z-30">
+        <span className="min-w-0 truncate text-base sm:text-lg font-bold tracking-tight text-slate-900">
           ComandaYa
         </span>
         <div className="hidden md:flex items-center gap-6 text-sm text-slate-500">
@@ -203,14 +203,14 @@ export function TwoFactorGate({
         <button
           type="button"
           onClick={onLogout}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
         >
           <LogOut className="w-3.5 h-3.5" />
           Cerrar sesión
         </button>
       </header>
 
-      <main className="flex-1 flex items-center justify-center p-6">
+      <main className="flex-1 flex items-center justify-center p-3 sm:p-6">
         <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-5">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 text-orange-600 text-xs font-semibold">

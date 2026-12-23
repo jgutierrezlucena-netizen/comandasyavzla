@@ -270,12 +270,12 @@ export function CashRegisterPanel({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 min-w-0 w-full max-w-full">
       {!openSession ? (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start min-w-0 w-full">
           <form
             onSubmit={handleOpenRegister}
-            className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 space-y-5"
+            className="lg:col-span-7 min-w-0 w-full bg-white border border-slate-200 rounded-xl p-4 sm:p-6 space-y-5"
           >
             <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
               <div>
@@ -474,8 +474,8 @@ export function CashRegisterPanel({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div className="lg:col-span-7 space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start min-w-0 w-full">
+              <div className="lg:col-span-7 min-w-0 w-full space-y-6">
                 <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-5">
                   <div>
                     <h3 className="text-sm font-semibold text-slate-900">
@@ -1085,7 +1085,7 @@ export function CashRegisterPanel({
         )
       )}
 
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden min-w-0 w-full max-w-full">
         <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-semibold text-slate-900">
