@@ -1130,7 +1130,7 @@ export default function App() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
+      <div className="min-h-dvh bg-slate-50 flex items-center justify-center p-6 pt-[env(safe-area-inset-top,0px)] pb-[calc(16px+env(safe-area-inset-bottom,0px))]">
         <div className="text-sm font-medium text-slate-600">
           Cargando punto de venta...
         </div>
@@ -1140,8 +1140,12 @@ export default function App() {
 
   if (!user) {
     return (
-      <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-slate-50 flex flex-col">
-        <header className="w-full max-w-full bg-white border-b border-slate-200 px-3 sm:px-6 py-3 sm:py-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-6 sticky top-[env(safe-area-inset-top,0px)] z-30">
+      <div className="min-h-dvh w-full max-w-full overflow-x-clip bg-slate-50 flex flex-col pt-[env(safe-area-inset-top,0px)] pb-[calc(16px+env(safe-area-inset-bottom,0px))]">
+        <div
+          aria-hidden="true"
+          className="no-print fixed top-0 left-0 right-0 h-[env(safe-area-inset-top,0px)] bg-white z-40 pointer-events-none"
+        />
+        <header className="relative md:sticky md:top-0 z-30 w-full max-w-full bg-white border-b border-slate-200 px-3 sm:px-6 py-3 sm:py-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-6">
           <div className="min-w-0 inline-flex items-center gap-1.5 sm:gap-2">
             <span className="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">
               {authMode === 'login' && storePrompt.localName ? storePrompt.localName : 'ComandaYa'}
@@ -1411,8 +1415,12 @@ export default function App() {
 
   if (!user.emailVerified) {
     return (
-      <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-slate-50 flex flex-col">
-        <header className="w-full max-w-full bg-white border-b border-slate-200 px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-8 sticky top-[env(safe-area-inset-top,0px)] z-30">
+      <div className="min-h-dvh w-full max-w-full overflow-x-clip bg-slate-50 flex flex-col pt-[env(safe-area-inset-top,0px)] pb-[calc(16px+env(safe-area-inset-bottom,0px))]">
+        <div
+          aria-hidden="true"
+          className="no-print fixed top-0 left-0 right-0 h-[env(safe-area-inset-top,0px)] bg-white z-40 pointer-events-none"
+        />
+        <header className="relative md:sticky md:top-0 z-30 w-full max-w-full bg-white border-b border-slate-200 px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-8">
           <span className="min-w-0 truncate text-base sm:text-lg font-bold tracking-tight text-slate-900">
             ComandaYa
           </span>
@@ -1479,7 +1487,7 @@ export default function App() {
 
   if (loadError) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
+      <div className="min-h-dvh bg-slate-50 flex items-center justify-center p-6 pt-[env(safe-area-inset-top,0px)] pb-[calc(16px+env(safe-area-inset-bottom,0px))]">
         <div className="max-w-md w-full bg-white border border-slate-200 rounded-xl p-6 space-y-4">
           <h1 className="text-lg font-bold text-slate-900">
             No se pudo abrir tu restaurante
@@ -1515,7 +1523,7 @@ export default function App() {
 
   if (!restaurantLoaded || !twoFactorLoaded) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
+      <div className="min-h-dvh bg-slate-50 flex items-center justify-center p-6 pt-[env(safe-area-inset-top,0px)] pb-[calc(16px+env(safe-area-inset-bottom,0px))]">
         <div className="text-sm font-medium text-slate-600">
           Cargando datos de tu restaurante...
         </div>
@@ -1539,8 +1547,12 @@ export default function App() {
 
   if (!restaurant) {
     return (
-      <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-slate-50 flex flex-col">
-        <header className="w-full max-w-full bg-white border-b border-slate-200 px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-8 sticky top-[env(safe-area-inset-top,0px)] z-30">
+      <div className="min-h-dvh w-full max-w-full overflow-x-clip bg-slate-50 flex flex-col pt-[env(safe-area-inset-top,0px)] pb-[calc(16px+env(safe-area-inset-bottom,0px))]">
+        <div
+          aria-hidden="true"
+          className="no-print fixed top-0 left-0 right-0 h-[env(safe-area-inset-top,0px)] bg-white z-40 pointer-events-none"
+        />
+        <header className="relative md:sticky md:top-0 z-30 w-full max-w-full bg-white border-b border-slate-200 px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-8">
           <span className="min-w-0 truncate text-base sm:text-lg font-bold tracking-tight text-slate-900">
             ComandaYa
           </span>
@@ -1643,7 +1655,11 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-slate-50 flex flex-col">
+    <div className="min-h-dvh w-full max-w-full overflow-x-clip bg-slate-50 flex flex-col pt-[env(safe-area-inset-top,0px)] pb-[calc(16px+env(safe-area-inset-bottom,0px))]">
+      <div
+        aria-hidden="true"
+        className="no-print fixed top-0 left-0 right-0 h-[env(safe-area-inset-top,0px)] bg-white z-40 pointer-events-none"
+      />
       {availableUpdate && (
         <UpdateBanner update={availableUpdate} onDismiss={handleDismissUpdate} />
       )}
@@ -1654,7 +1670,7 @@ export default function App() {
           onSubscribe={() => setSubscriptionModalOpen(true)}
         />
       )}
-      <header className="no-print w-full max-w-full bg-white border-b border-slate-200 px-3 sm:px-6 min-h-14 sm:h-16 py-2 sm:py-0 flex items-center justify-between gap-2 sm:gap-5 sticky top-[env(safe-area-inset-top,0px)] z-30">
+      <header className="no-print relative md:sticky md:top-0 z-30 w-full max-w-full bg-white border-b border-slate-200 px-3 sm:px-6 min-h-14 sm:h-16 py-2 sm:py-0 flex items-center justify-between gap-2 sm:gap-5">
         <button
           type="button"
           onClick={() => setActiveTab('pos')}
@@ -1778,7 +1794,7 @@ export default function App() {
         </div>
       </header>
 
-      <nav className="no-print md:hidden w-full max-w-full min-w-0 bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-1.5 overflow-x-auto overscroll-x-contain">
+      <nav className="no-print md:hidden relative z-20 w-full max-w-full min-w-0 bg-white border-b border-slate-200 px-3 py-2 flex flex-nowrap items-center gap-1.5 overflow-x-auto overscroll-x-contain">
         <button
           type="button"
           onClick={() => setActiveTab('pos')}
@@ -1861,7 +1877,7 @@ export default function App() {
         )}
       </nav>
 
-      <main key={user.uid} className="no-print flex-1 max-w-[1440px] w-full min-w-0 mx-auto px-3 sm:px-6 py-4 sm:py-6 overflow-x-hidden">
+      <main key={user.uid} className="no-print relative z-10 flex-1 max-w-[1440px] w-full min-w-0 mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-[calc(24px+env(safe-area-inset-bottom,0px))] overflow-x-clip">
         {activeTab === 'pos' && (
           <PosView
             key={user.uid}

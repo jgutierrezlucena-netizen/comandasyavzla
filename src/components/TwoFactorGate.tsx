@@ -192,8 +192,12 @@ export function TwoFactorGate({
   };
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-slate-50 flex flex-col">
-      <header className="w-full max-w-full bg-white border-b border-slate-200 px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-8 sticky top-[env(safe-area-inset-top,0px)] z-30">
+    <div className="min-h-dvh w-full max-w-full overflow-x-clip bg-slate-50 flex flex-col pt-[env(safe-area-inset-top,0px)] pb-[calc(16px+env(safe-area-inset-bottom,0px))]">
+      <div
+        aria-hidden="true"
+        className="no-print fixed top-0 left-0 right-0 h-[env(safe-area-inset-top,0px)] bg-white z-40 pointer-events-none"
+      />
+      <header className="relative md:sticky md:top-0 z-30 w-full max-w-full bg-white border-b border-slate-200 px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-8">
         <span className="min-w-0 truncate text-base sm:text-lg font-bold tracking-tight text-slate-900">
           ComandaYa
         </span>

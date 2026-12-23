@@ -54,6 +54,78 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Configure Android light status bar (dark icons)
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+
+            const stylesPath = path.join("android", "app", "src", "main", "res", "values", "styles.xml");
+            if (fs.existsSync(stylesPath)) {
+              let styles = fs.readFileSync(stylesPath, "utf8");
+              const itemsToInsert = [
+                "        <item name=\"android:windowLightStatusBar\">true</item>",
+                "        <item name=\"android:windowLightNavigationBar\">true</item>",
+                "        <item name=\"android:statusBarColor\">@android:color/white</item>",
+                "        <item name=\"android:navigationBarColor\">@android:color/white</item>"
+              ].join("\n");
+
+              if (!styles.includes("android:windowLightStatusBar")) {
+                styles = styles.replace(
+                  /(<style\s+name="AppTheme(?:\.NoActionBar)?"[^>]*>)/g,
+                  `$1\n${itemsToInsert}`
+                );
+                fs.writeFileSync(stylesPath, styles, "utf8");
+              }
+            }
+
+            const javaRoot = path.join("android", "app", "src", "main", "java");
+            const findMainActivity = (dir) => {
+              if (!fs.existsSync(dir)) return null;
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, entry.name);
+                if (entry.isDirectory()) {
+                  const found = findMainActivity(full);
+                  if (found) return found;
+                } else if (entry.name === "MainActivity.java") {
+                  return full;
+                }
+              }
+              return null;
+            };
+
+            const mainActivityPath = findMainActivity(javaRoot);
+            if (mainActivityPath) {
+              let java = fs.readFileSync(mainActivityPath, "utf8");
+              if (!java.includes("setAppearanceLightStatusBars")) {
+                if (!java.includes("import android.os.Bundle;")) {
+                  java = java.replace(
+                    "import com.getcapacitor.BridgeActivity;",
+                    "import android.os.Bundle;\nimport androidx.core.view.WindowCompat;\nimport androidx.core.view.WindowInsetsControllerCompat;\nimport com.getcapacitor.BridgeActivity;"
+                  );
+                } else if (!java.includes("WindowCompat")) {
+                  java = java.replace(
+                    "import com.getcapacitor.BridgeActivity;",
+                    "import androidx.core.view.WindowCompat;\nimport androidx.core.view.WindowInsetsControllerCompat;\nimport com.getcapacitor.BridgeActivity;"
+                  );
+                }
+
+                if (java.includes("super.onCreate(savedInstanceState);")) {
+                  java = java.replace(
+                    "super.onCreate(savedInstanceState);",
+                    "super.onCreate(savedInstanceState);\n        WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());\n        if (controller != null) {\n            controller.setAppearanceLightStatusBars(true);\n            controller.setAppearanceLightNavigationBars(true);\n        }"
+                  );
+                } else {
+                  java = java.replace(
+                    "public class MainActivity extends BridgeActivity {",
+                    "public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        super.onCreate(savedInstanceState);\n        WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());\n        if (controller != null) {\n            controller.setAppearanceLightStatusBars(true);\n            controller.setAppearanceLightNavigationBars(true);\n        }\n    }"
+                  );
+                }
+                fs.writeFileSync(mainActivityPath, java, "utf8");
+              }
+            }
+          '
+
       - name: Generate Android app icon
         run: |
           if [ -f "assets/1797992975640.jpg" ]; then

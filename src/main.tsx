@@ -18,6 +18,16 @@ const isCapacitorNative =
     ).Capacitor?.isNativePlatform?.()
   );
 
+if (isCapacitorNative) {
+  import('@capacitor/status-bar')
+    .then(({ StatusBar, Style }) => {
+      void StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
+      void StatusBar.setStyle({ style: Style.Light }).catch(() => {});
+      void StatusBar.setBackgroundColor({ color: '#ffffff' }).catch(() => {});
+    })
+    .catch(() => {});
+}
+
 if (!isFileProtocol && !isCapacitorNative) {
   const updateSW = registerSW({
     immediate: true,
